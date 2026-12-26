@@ -77,16 +77,10 @@ export default function Header({
               ? jumpTo('home')
               : window.scrollTo({ top: 0, behavior: 'smooth' })
           }
-          className="flex items-center gap-2 shrink-0 cursor-pointer group"
+          className="flex items-center shrink-0 cursor-pointer group"
         >
-          <span
-            className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm text-white shadow-lg"
-            style={{ background: 'linear-gradient(135deg, #7c3aed, #38bdf8)' }}
-          >
-            {(profile.brandMark || profile.displayName || 'S').charAt(0).toUpperCase()}
-          </span>
           <span className="font-extrabold text-base sm:text-lg tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            {profile.brandMark || 'Saif'}
+            {profile.brandMark || 'Saif Ur Rehman'}
             <span className="text-gradient">.</span>
           </span>
         </button>
