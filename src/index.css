@@ -1,1 +1,95 @@
 @import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 5.75rem;
+}
+
+.neo-box {
+  border: 2px solid #14171F;
+  box-shadow: 5px 5px 0px #14171F;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.neo-box-sm {
+  border: 1.5px solid #14171F;
+  box-shadow: 3px 3px 0px #14171F;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.neo-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #14171F;
+}
+
+.neo-btn {
+  border: 1.5px solid #14171F;
+  box-shadow: 3px 3px 0px #14171F;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.neo-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #14171F;
+}
+
+.neo-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px 0px #14171F;
+}
+
+.neo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 2px 2px 0px #14171F;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out both;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  .print-only-modal {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+  .print-only-modal > div {
+    box-shadow: none !important;
+    border: 1px solid #14171F !important;
+    max-height: none !important;
+    max-width: 100% !important;
+  }
+}
