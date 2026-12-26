@@ -9,8 +9,11 @@ import {
   Upload,
   RotateCcw,
   LogOut,
+  Sun,
+  Moon,
   User,
   Layers,
+  Sparkles,
   Code2,
   Briefcase,
   GraduationCap,
@@ -21,16 +24,18 @@ import { ICON_OPTIONS } from '../../utils/iconMap';
 const TABS = [
   { id: 'sections', label: 'Sections', icon: Layers },
   { id: 'profile', label: 'Profile', icon: User },
+  { id: 'services', label: 'Services', icon: Sparkles },
   { id: 'skills', label: 'Skills', icon: Code2 },
   { id: 'projects', label: 'Projects', icon: Briefcase },
   { id: 'education', label: 'Education', icon: GraduationCap },
 ];
 
 const PROFILE_FIELDS = [
-  { key: 'name', label: 'Full Name (Uppercase Header)' },
-  { key: 'displayName', label: 'Display Name' },
-  { key: 'shortRole', label: 'Header Role Subtitle' },
-  { key: 'cardRole', label: 'Profile Card Role' },
+  { key: 'brandMark', label: 'Navbar Brand Wordmark' },
+  { key: 'name', label: 'Full Name (Uppercase)' },
+  { key: 'displayName', label: 'Display Name (Hero)' },
+  { key: 'shortRole', label: 'Short Role Tag' },
+  { key: 'cardRole', label: 'Primary Role Title' },
   { key: 'degreeTag', label: 'Degree Tag' },
   { key: 'location', label: 'City / Country' },
   { key: 'fullLocation', label: 'Full Address / Location' },
@@ -47,9 +52,12 @@ const PROFILE_FIELDS = [
 
 export default function AdminPanel({ onClose, onLogout, onNotify }) {
   const {
+    theme,
+    toggleTheme,
     data,
     updateProfile,
     toggleSection,
+    setServices,
     setSkills,
     setProjects,
     setEducation,
@@ -62,6 +70,13 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
   const [activeTab, setActiveTab] = useState('sections');
   const [newSkillDrafts, setNewSkillDrafts] = useState({});
   const [newRole, setNewRole] = useState('');
+  const [newService, setNewService] = useState({
+    title: '',
+    tagline: '',
+    description: '',
+    deliverables: '',
+    iconName: 'Monitor',
+  });
   const [newProject, setNewProject] = useState({
     title: '',
     navLabel: '',
@@ -70,7 +85,6 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     tech: '',
     category: 'react',
     iconName: 'Layout',
-    hasDemo: '',
     repoUrl: '',
   });
   const [newEdu, setNewEdu] = useState({
@@ -79,6 +93,32 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     institution: '',
     status: 'Completed',
   });
+
+  const handleAddService = (e) => {
+    e.preventDefault();
+    if (!newService.title.trim()) return;
+    setServices([
+      ...data.services,
+      {
+        id: `svc-${Date.now()}`,
+        title: newService.title.trim(),
+        tagline: newService.tagline.trim(),
+        description: newService.description.trim(),
+        deliverables: newService.deliverables
+          .split(',')
+          .map((d) => d.trim())
+          .filter(Boolean),
+        iconName: newService.iconName || 'Monitor',
+      },
+    ]);
+    setNewService({ title: '', tagline: '', description: '', deliverables: '', iconName: 'Monitor' });
+    onNotify?.('Service Added', 'Visible in your Services section.');
+  };
+
+  const handleDeleteService = (svc) => {
+    setServices(data.services.filter((s) => s.id !== svc.id));
+    onNotify?.('Service Removed', `Deleted ${svc.title}.`);
+  };
 
   const handleAddProject = (e) => {
     e.preventDefault();
@@ -97,7 +137,8 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           .map((t) => t.trim())
           .filter(Boolean),
         iconName: newProject.iconName || 'Layout',
-        hasDemo: newProject.hasDemo || '',
+        hasDemo: '',
+        previewTheme: 'from-violet-600/35 via-indigo-900/70 to-[#0f0e21]',
         repoUrl: newProject.repoUrl.trim(),
       },
       ...data.projects,
@@ -110,7 +151,6 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
       tech: '',
       category: 'react',
       iconName: 'Layout',
-      hasDemo: '',
       repoUrl: '',
     });
     onNotify?.('Project Added', `${title} is now live on your portfolio.`);
@@ -185,10 +225,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     setEducation([
       {
         ...newEdu,
-        accent: isCompleted ? 'coral' : 'blue',
+        accent: isCompleted ? 'emerald' : 'violet',
         statusStyle: isCompleted
-          ? 'bg-[#D1FAE5] text-[#047857] border-[#10B981]/40'
-          : 'bg-[#DBEAFE] text-[#1D4ED8] border-[#2563EB]/40',
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+          : 'bg-violet-500/15 text-violet-300 border-violet-400/30',
       },
       ...data.education,
     ]);
@@ -214,23 +254,44 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#14171F]/20 flex justify-end">
-      <div className="w-full max-w-2xl bg-[#F6F5F0] text-[#14171F] min-h-screen shadow-2xl flex flex-col border-l-2 border-[#14171F]">
+    <div className="bg-mesh min-h-dvh flex justify-end">
+      <div
+        className="w-full md:max-w-2xl min-h-dvh flex flex-col border-l-0 md:border-l shadow-2xl"
+        style={{
+          background: 'var(--bg-surface)',
+          borderColor: 'var(--border-accent)',
+          color: 'var(--text-primary)',
+        }}
+      >
         {/* Top Bar */}
-        <div className="px-5 py-4 bg-white border-b-2 border-[#14171F] flex items-center justify-between gap-3">
+        <div
+          className="px-5 py-4 border-b flex items-center justify-between gap-3"
+          style={{ background: 'var(--bg-card-solid)', borderColor: 'var(--border-subtle)' }}
+        >
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#2563EB] font-bold">
+            <p className="text-[11px] font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--accent-soft)' }}>
               Portfolio Admin CMS
             </p>
-            <h2 className="text-lg font-black">Manage Your Site</h2>
+            <h2 className="text-lg font-extrabold">Manage Your Site</h2>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-violet-600" />
+              )}
+            </button>
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#FDECE8] text-[#E85D3F] text-xs font-bold neo-btn cursor-pointer"
-                title="Lock Admin Panel"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-400/25 text-xs font-bold cursor-pointer hover:bg-rose-500/25"
               >
                 <LogOut className="w-3.5 h-3.5" /> Lock
               </button>
@@ -238,9 +299,8 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg bg-white hover:bg-[#F6F5F0] neo-btn cursor-pointer"
+              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
               aria-label="Back to Portfolio"
-              title="Back to Portfolio"
             >
               <X className="w-4 h-4" />
             </button>
@@ -248,7 +308,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 py-2.5 bg-white border-b border-[#14171F]/15 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div
+          className="px-4 py-3 border-b flex gap-1.5 overflow-x-auto no-scrollbar"
+          style={{ background: 'var(--bg-card-solid)', borderColor: 'var(--border-subtle)' }}
+        >
           {TABS.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -256,10 +319,8 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer neo-btn ${
-                  activeTab === tab.id
-                    ? 'bg-[#2563EB] text-white'
-                    : 'bg-[#F6F5F0] text-[#14171F]'
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
+                  activeTab === tab.id ? 'btn-primary' : 'btn-secondary'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -270,21 +331,21 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
         </div>
 
         {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {/* 1. SECTION VISIBILITY */}
           {activeTab === 'sections' && (
             <div className="space-y-3">
-              <p className="text-xs text-[#14171F]/70">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 Hide or show any section on your live portfolio without deleting code. Navigation links sync automatically.
               </p>
               {Object.entries(data.sections).map(([key, isVisible]) => (
                 <div
                   key={key}
-                  className="bg-white neo-box-sm rounded-xl p-4 flex items-center justify-between"
+                  className="glass-card rounded-2xl p-4 flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-sm font-black capitalize">{key} Section</p>
-                    <p className="text-xs text-[#14171F]/60">
+                    <p className="text-sm font-bold capitalize">{key} Section</p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                       {isVisible ? 'Visible to visitors' : 'Hidden from visitors'}
                     </p>
                   </div>
@@ -297,10 +358,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                         isVisible ? 'Hidden from portfolio.' : 'Now visible on portfolio.'
                       );
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold neo-btn cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
                       isVisible
-                        ? 'bg-[#D1FAE5] text-[#047857]'
-                        : 'bg-[#F6F5F0] text-[#14171F]/70'
+                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-400/30'
+                        : 'btn-secondary'
                     }`}
                   >
                     {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -314,36 +375,46 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           {/* 2. PROFILE EDITOR */}
           {activeTab === 'profile' && (
             <div className="space-y-4">
-              <div className="bg-white neo-box-sm rounded-xl p-5 space-y-3">
+              <div className="glass-card rounded-2xl p-5 space-y-3">
                 {PROFILE_FIELDS.map((field) => (
                   <div key={field.key}>
-                    <label className="block text-[11px] font-mono font-bold text-[#14171F]/65 mb-1">
+                    <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
                       {field.label}
                     </label>
                     <input
                       type="text"
                       value={data.profile[field.key] || ''}
                       onChange={(e) => updateProfile({ [field.key]: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-[#F6F5F0] border-[1.5px] border-[#14171F]/40 text-sm focus:outline-none focus:border-[#2563EB]"
+                      className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                     />
                   </div>
                 ))}
                 <div>
-                  <label className="block text-[11px] font-mono font-bold text-[#14171F]/65 mb-1">
-                    Profile Summary
+                  <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
+                    Hero Summary
                   </label>
                   <textarea
                     rows={3}
                     value={data.profile.profileSummary || ''}
                     onChange={(e) => updateProfile({ profileSummary: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#F6F5F0] border-[1.5px] border-[#14171F]/40 text-sm focus:outline-none focus:border-[#2563EB] resize-none"
+                    className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
+                    About Bio (Full Paragraph)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={data.profile.aboutLong || ''}
+                    onChange={(e) => updateProfile({ aboutLong: e.target.value })}
+                    className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none"
                   />
                 </div>
               </div>
 
-              {/* Typing Roles Editor */}
-              <div className="bg-white neo-box-sm rounded-xl p-5 space-y-3">
-                <p className="text-xs font-black uppercase tracking-wider text-[#2563EB]">
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
                   Typing Animation Roles
                 </p>
                 <form onSubmit={handleAddRole} className="flex gap-2">
@@ -352,11 +423,11 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     placeholder="Add a role title..."
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-lg bg-[#F6F5F0] border-[1.5px] border-[#14171F]/40 text-xs"
+                    className="surface-input flex-1 px-3 py-2 rounded-xl text-xs"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-bold neo-btn inline-flex items-center gap-1 cursor-pointer"
+                    className="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>
@@ -365,14 +436,15 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   {(data.profile.roles || []).map((role, idx) => (
                     <div
                       key={`${role}-${idx}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F6F5F0] text-xs font-mono"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-mono"
+                      style={{ background: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
                     >
                       <span className="truncate">{role}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveRole(idx)}
                         aria-label={`Remove role ${role}`}
-                        className="p-1 text-[#E85D3F] hover:bg-[#FDECE8] rounded cursor-pointer"
+                        className="p-1 text-rose-400 hover:bg-rose-500/15 rounded-lg cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -383,36 +455,118 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
             </div>
           )}
 
-          {/* 3. SKILLS EDITOR */}
+          {/* 3. SERVICES EDITOR */}
+          {activeTab === 'services' && (
+            <div className="space-y-4">
+              <form onSubmit={handleAddService} className="glass-card rounded-2xl p-4 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                  Add New Service
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Service Title *"
+                    value={newService.title}
+                    onChange={(e) => setNewService({ ...newService, title: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Short Tagline"
+                    value={newService.tagline}
+                    onChange={(e) => setNewService({ ...newService, tagline: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Description..."
+                  value={newService.description}
+                  onChange={(e) => setNewService({ ...newService, description: e.target.value })}
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-none"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Deliverables (comma-separated)"
+                    value={newService.deliverables}
+                    onChange={(e) => setNewService({ ...newService, deliverables: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                  <select
+                    value={newService.iconName}
+                    onChange={(e) => setNewService({ ...newService, iconName: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  >
+                    {ICON_OPTIONS.map((name) => (
+                      <option key={name} value={name}>
+                        Icon: {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add Service
+                </button>
+              </form>
+
+              <div className="space-y-2.5">
+                {data.services.map((svc) => (
+                  <div key={svc.id} className="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold truncate">{svc.title}</p>
+                      <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>
+                        {svc.tagline}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteService(svc)}
+                      aria-label={`Delete ${svc.title}`}
+                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 4. SKILLS EDITOR */}
           {activeTab === 'skills' && (
             <div className="space-y-4">
               {data.skills.map((cat, catIdx) => (
-                <div key={cat.title} className="bg-white neo-box-sm rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-black">{cat.title}</h3>
-                      <p className="text-[11px] font-mono text-[#14171F]/55">{cat.subtitle}</p>
-                    </div>
+                <div key={cat.title} className="glass-card rounded-2xl p-4 space-y-3">
+                  <div>
+                    <h3 className="text-sm font-bold">{cat.title}</h3>
+                    <p className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                      {cat.subtitle}
+                    </p>
                   </div>
                   <div className="space-y-2.5">
                     {cat.skills.map((skill, skillIdx) => (
                       <div key={`${skill.name}-${skillIdx}`} className="flex items-center gap-3">
-                        <span className="text-xs font-semibold w-32 truncate">{skill.name}</span>
+                        <span className="text-xs font-medium w-32 truncate">{skill.name}</span>
                         <input
                           type="range"
                           min="10"
                           max="100"
                           value={skill.level}
                           onChange={(e) => handleSkillLevelChange(catIdx, skillIdx, e.target.value)}
-                          className="flex-1 accent-[#2563EB]"
+                          className="flex-1 accent-violet-500"
                         />
-                        <span className="text-xs font-mono font-bold w-9 text-right">
+                        <span className="text-xs font-mono font-bold w-9 text-right" style={{ color: 'var(--accent-soft)' }}>
                           {skill.level}%
                         </span>
                         <button
                           type="button"
                           onClick={() => handleDeleteSkill(catIdx, skillIdx)}
-                          className="p-1.5 rounded-lg text-[#E85D3F] hover:bg-[#FDECE8] cursor-pointer"
+                          className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 cursor-pointer"
                           aria-label={`Delete ${skill.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -422,7 +576,8 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   </div>
                   <form
                     onSubmit={(e) => handleAddSkillToCategory(e, catIdx)}
-                    className="flex gap-2 pt-2 border-t border-[#14171F]/10"
+                    className="flex gap-2 pt-2 border-t"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <input
                       type="text"
@@ -431,11 +586,12 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                       onChange={(e) =>
                         setNewSkillDrafts((prev) => ({ ...prev, [catIdx]: e.target.value }))
                       }
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                      className="surface-input flex-1 px-3 py-1.5 rounded-xl text-xs"
                     />
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded-lg bg-[#DBEAFE] text-[#1D4ED8] text-xs font-bold neo-btn inline-flex items-center gap-1 cursor-pointer"
+                      className="btn-secondary px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      style={{ color: 'var(--accent-soft)' }}
                     >
                       <Plus className="w-3.5 h-3.5" /> Add
                     </button>
@@ -445,14 +601,11 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
             </div>
           )}
 
-          {/* 4. PROJECTS EDITOR */}
+          {/* 5. PROJECTS EDITOR */}
           {activeTab === 'projects' && (
             <div className="space-y-4">
-              <form
-                onSubmit={handleAddProject}
-                className="bg-white neo-box-sm rounded-xl p-4 space-y-3"
-              >
-                <p className="text-xs font-black uppercase tracking-wider text-[#2563EB]">
+              <form onSubmit={handleAddProject} className="glass-card rounded-2xl p-4 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
                   Add New Project
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -462,14 +615,14 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     placeholder="Project Title *"
                     value={newProject.title}
                     onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                   <input
                     type="text"
                     placeholder="Short Menu Label (optional)"
                     value={newProject.navLabel}
                     onChange={(e) => setNewProject({ ...newProject, navLabel: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -478,12 +631,12 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     placeholder="Subtitle (React + API)"
                     value={newProject.subtitle}
                     onChange={(e) => setNewProject({ ...newProject, subtitle: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                   <select
                     value={newProject.category}
                     onChange={(e) => setNewProject({ ...newProject, category: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   >
                     <option value="react">React.js</option>
                     <option value="fullstack">Full-Stack / Django</option>
@@ -492,7 +645,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   <select
                     value={newProject.iconName}
                     onChange={(e) => setNewProject({ ...newProject, iconName: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   >
                     {ICON_OPTIONS.map((name) => (
                       <option key={name} value={name}>
@@ -506,7 +659,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   placeholder="Short description..."
                   value={newProject.description}
                   onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs resize-none"
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-none"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <input
@@ -514,19 +667,19 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     placeholder="Tech tags (React, Tailwind)"
                     value={newProject.tech}
                     onChange={(e) => setNewProject({ ...newProject, tech: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                   <input
                     type="url"
-                    placeholder="Repo URL (defaults to GitHub profile)"
+                    placeholder="Repo URL (optional)"
                     value={newProject.repoUrl}
                     onChange={(e) => setNewProject({ ...newProject, repoUrl: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-[#2563EB] text-white text-xs font-bold neo-btn flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Project
                 </button>
@@ -534,18 +687,17 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
               <div className="space-y-2.5">
                 {data.projects.map((p) => (
-                  <div
-                    key={p.id}
-                    className="bg-white neo-box-sm rounded-xl p-4 flex items-start justify-between gap-3"
-                  >
+                  <div key={p.id} className="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-black truncate">{p.title}</p>
-                      <p className="text-[11px] font-mono text-[#2563EB]">{p.subtitle}</p>
+                      <p className="text-sm font-bold truncate">{p.title}</p>
+                      <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>
+                        {p.subtitle}
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleDeleteProject(p)}
-                      className="p-2 rounded-lg text-[#E85D3F] hover:bg-[#FDECE8] shrink-0 cursor-pointer"
+                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
                       aria-label={`Delete ${p.title}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -556,14 +708,11 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
             </div>
           )}
 
-          {/* 5. EDUCATION EDITOR */}
+          {/* 6. EDUCATION EDITOR */}
           {activeTab === 'education' && (
             <div className="space-y-4">
-              <form
-                onSubmit={handleAddEducation}
-                className="bg-white neo-box-sm rounded-xl p-4 space-y-2.5"
-              >
-                <p className="text-xs font-black uppercase tracking-wider text-[#2563EB]">
+              <form onSubmit={handleAddEducation} className="glass-card rounded-2xl p-4 space-y-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
                   Add Education Entry
                 </p>
                 <input
@@ -572,7 +721,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   placeholder="Degree / Certification"
                   value={newEdu.degree}
                   onChange={(e) => setNewEdu({ ...newEdu, degree: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
                 />
                 <input
                   type="text"
@@ -580,7 +729,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   placeholder="Institution"
                   value={newEdu.institution}
                   onChange={(e) => setNewEdu({ ...newEdu, institution: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -588,19 +737,19 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     placeholder="Years (e.g. 2025 - 2027)"
                     value={newEdu.period}
                     onChange={(e) => setNewEdu({ ...newEdu, period: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                   <input
                     type="text"
                     placeholder="Status (Completed)"
                     value={newEdu.status}
                     onChange={(e) => setNewEdu({ ...newEdu, status: e.target.value })}
-                    className="px-3 py-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/30 text-xs"
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-[#2563EB] text-white text-xs font-bold neo-btn flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Education
                 </button>
@@ -608,13 +757,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
               <div className="space-y-2.5">
                 {data.education.map((edu, idx) => (
-                  <div
-                    key={`${edu.degree}-${idx}`}
-                    className="bg-white neo-box-sm rounded-xl p-4 flex items-center justify-between gap-3"
-                  >
+                  <div key={`${edu.degree}-${idx}`} className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-black truncate">{edu.degree}</p>
-                      <p className="text-xs text-[#14171F]/65">
+                      <p className="text-sm font-bold truncate">{edu.degree}</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                         {edu.institution} · {edu.period}
                       </p>
                     </div>
@@ -624,7 +770,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                         setEducation(data.education.filter((_, i) => i !== idx));
                         onNotify?.('Education Removed', edu.degree);
                       }}
-                      className="p-2 rounded-lg text-[#E85D3F] hover:bg-[#FDECE8] shrink-0 cursor-pointer"
+                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
                       aria-label={`Delete ${edu.degree}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -637,19 +783,22 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
         </div>
 
         {/* Bottom Utility Bar */}
-        <div className="p-4 bg-white border-t-2 border-[#14171F] flex flex-wrap items-center gap-2">
+        <div
+          className="p-4 border-t flex flex-wrap items-center gap-2"
+          style={{ background: 'var(--bg-card-solid)', borderColor: 'var(--border-subtle)' }}
+        >
           <button
             type="button"
             onClick={() => {
               exportJSON();
               onNotify?.('Backup Exported', 'Downloaded portfolio-backup.json');
             }}
-            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#14171F] text-white text-xs font-bold neo-btn inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Export JSON
           </button>
 
-          <label className="flex-1 min-w-[115px] py-2.5 px-3 rounded-lg bg-[#F6F5F0] text-[#14171F] text-xs font-bold neo-btn inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <label className="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
             <Upload className="w-3.5 h-3.5" /> Import JSON
             <input
               ref={fileInputRef}
@@ -663,7 +812,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           <button
             type="button"
             onClick={handleReset}
-            className="py-2.5 px-3 rounded-lg bg-[#FDECE8] text-[#E85D3F] text-xs font-bold neo-btn inline-flex items-center gap-1.5 cursor-pointer"
+            className="py-2.5 px-3 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-400/25 hover:bg-rose-500/25 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>

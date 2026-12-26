@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import SectionHeader from '../../common/SectionHeader';
+import ScrollReveal from '../../common/ScrollReveal';
 import SkillCard from './SkillCard';
 
 export default function Skills() {
@@ -8,18 +9,19 @@ export default function Skills() {
   const { skills } = data;
 
   return (
-    <section id="skills" className="py-8 sm:py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="skills" className="py-14 sm:py-20">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          compact
-          tag="Tech Stack"
-          title="Skills & Core Expertise"
-          subtitle="Hands-on proficiency across frontend engineering, responsive UI systems, backend APIs, and modern deployment workflows."
+          tag="My Skills"
+          title="Technical Expertise"
+          subtitle="Core technologies I use to ship fast, responsive, and maintainable web applications."
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {skills.map((cat) => (
-            <SkillCard key={cat.title} category={cat} />
+          {skills.map((cat, idx) => (
+            <ScrollReveal key={cat.title} variant="fade-up" delay={idx * 75} className="h-full">
+              <SkillCard category={cat} />
+            </ScrollReveal>
           ))}
         </div>
       </div>

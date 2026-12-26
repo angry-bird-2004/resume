@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   PERSONAL_INFO,
+  SERVICES,
   SKILL_CATEGORIES,
   PROJECTS,
   EDUCATION,
 } from '../data/portfolioData';
 
-const STORAGE_KEY = 'saif_portfolio_cms_v1';
+const STORAGE_KEY = 'saif_portfolio_cms_v2';
+const THEME_KEY = 'saif_portfolio_theme';
 
 const createDefaultData = () => ({
   profile: {
@@ -15,12 +17,18 @@ const createDefaultData = () => ({
   },
   sections: {
     hero: true,
+    about: true,
+    services: true,
     skills: true,
     projects: true,
     estimator: true,
     education: true,
     contact: true,
   },
+  services: SERVICES.map((svc) => ({
+    ...svc,
+    deliverables: [...svc.deliverables],
+  })),
   skills: SKILL_CATEGORIES.map((cat) => ({
     ...cat,
     skills: cat.skills.map((s) => ({ ...s })),
@@ -33,10 +41,14 @@ const createDefaultData = () => ({
   education: EDUCATION.map((e) => ({ ...e })),
 });
 
-const getColorFromBar = (barColor) => {
-  if (barColor?.includes('E85D3F')) return 'coral';
-  if (barColor?.includes('10B981')) return 'emerald';
-  return 'blue';
+const getPreviewTheme = (idx) => {
+  const themes = [
+    'from-violet-600/35 via-indigo-900/70 to-[#0f0e21]',
+    'from-sky-500/30 via-blue-950/75 to-[#0f0e21]',
+    'from-emerald-500/25 via-slate-900/80 to-[#0f0e21]',
+    'from-fuchsia-500/30 via-purple-950/75 to-[#0f0e21]',
+  ];
+  return themes[idx % themes.length];
 };
 
 const normalizeData = (raw) => {
@@ -56,13 +68,24 @@ const normalizeData = (raw) => {
     ...(raw.sections && typeof raw.sections === 'object' ? raw.sections : {}),
   };
 
+  const services = Array.isArray(raw.services)
+    ? raw.services.map((svc, idx) => ({
+        id: svc.id || `svc-${idx}`,
+        title: svc.title || 'Service',
+        iconName: typeof svc.iconName === 'string' && svc.iconName.length > 2 ? svc.iconName : 'Monitor',
+        tagline: svc.tagline || '',
+        description: svc.description || '',
+        deliverables: Array.isArray(svc.deliverables) ? svc.deliverables : [],
+      }))
+    : defaults.services;
+
   const skills = Array.isArray(raw.skills)
     ? raw.skills.map((cat) => ({
-        title: cat.title || 'SKILL GROUP',
+        title: cat.title || 'Skill Group',
         subtitle: cat.subtitle || 'Core Technologies',
-        iconName: typeof cat.iconName === 'string' && cat.iconName.length > 2 ? cat.iconName : 'Layout',
-        color: cat.color || getColorFromBar(cat.barColor),
-        barColor: cat.barColor || 'bg-[#2563EB]',
+        iconName: typeof cat.iconName === 'string' && cat.iconName.length > 2 ? cat.iconName : 'Code',
+        color: cat.color || 'violet',
+        barColor: cat.barColor || 'from-violet-500 to-indigo-400',
         skills: Array.isArray(cat.skills)
           ? cat.skills.map((s) => ({
               name: s.name || 'Skill',
@@ -75,7 +98,7 @@ const normalizeData = (raw) => {
   const projects = Array.isArray(raw.projects)
     ? raw.projects.map((p, idx) => ({
         id: p.id || `proj-${idx}`,
-        title: p.title || 'UNTITLED PROJECT',
+        title: p.title || 'Untitled Project',
         navLabel: p.navLabel || p.title || 'Project',
         subtitle: p.subtitle || 'Web App',
         category: Array.isArray(p.category) && p.category.length > 0 ? p.category : ['react'],
@@ -83,6 +106,7 @@ const normalizeData = (raw) => {
         tech: Array.isArray(p.tech) ? p.tech : [],
         iconName: typeof p.iconName === 'string' && p.iconName.length > 2 ? p.iconName : 'Layout',
         hasDemo: p.hasDemo || '',
+        previewTheme: p.previewTheme || getPreviewTheme(idx),
         repoUrl: p.repoUrl || '',
       }))
     : defaults.projects;
@@ -95,31 +119,54 @@ const normalizeData = (raw) => {
           degree: edu.degree || 'Qualification',
           institution: edu.institution || '',
           status: edu.status || 'Completed',
-          accent: edu.accent || (isCompleted ? 'coral' : 'blue'),
+          accent: edu.accent || (isCompleted ? 'emerald' : 'violet'),
           statusStyle:
             edu.statusStyle ||
             (isCompleted
-              ? 'bg-[#D1FAE5] text-[#047857] border-[#10B981]/40'
-              : 'bg-[#DBEAFE] text-[#1D4ED8] border-[#2563EB]/40'),
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+              : 'bg-violet-500/15 text-violet-300 border-violet-400/30'),
         };
       })
     : defaults.education;
 
-  return { profile, sections, skills, projects, education };
+  return { profile, sections, services, skills, projects, education };
 };
 
 const PortfolioContext = createContext(null);
 
 export function PortfolioProvider({ children }) {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Default to dark
+    }
+    return 'dark';
+  });
+
   const [data, setData] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('saif_portfolio_cms_v1');
       if (saved) return normalizeData(JSON.parse(saved));
     } catch {
-      // Fallback to defaults if storage is unavailable or corrupted
+      // Fallback to defaults
     }
     return createDefaultData();
   });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#090814' : '#f7f6fc');
+    }
+  }, [theme]);
 
   useEffect(() => {
     try {
@@ -128,6 +175,10 @@ export function PortfolioProvider({ children }) {
       // Ignore quota / privacy mode storage errors
     }
   }, [data]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const updateProfile = useCallback((patch) => {
     setData((prev) => ({
@@ -141,6 +192,10 @@ export function PortfolioProvider({ children }) {
       ...prev,
       sections: { ...prev.sections, [key]: !prev.sections[key] },
     }));
+  }, []);
+
+  const setServices = useCallback((services) => {
+    setData((prev) => ({ ...prev, services }));
   }, []);
 
   const setSkills = useCallback((skills) => {
@@ -158,6 +213,7 @@ export function PortfolioProvider({ children }) {
   const resetToDefault = useCallback(() => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('saif_portfolio_cms_v1');
     } catch {
       // Ignore storage errors
     }
@@ -202,9 +258,12 @@ export function PortfolioProvider({ children }) {
   return (
     <PortfolioContext.Provider
       value={{
+        theme,
+        toggleTheme,
         data,
         updateProfile,
         toggleSection,
+        setServices,
         setSkills,
         setProjects,
         setEducation,

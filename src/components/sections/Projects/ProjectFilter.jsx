@@ -19,7 +19,7 @@ export default function ProjectFilter({ activeCategory, onChange, projects = [] 
     <div
       role="tablist"
       aria-label="Filter projects by category"
-      className="flex overflow-x-auto pb-2 mb-6 font-mono text-xs gap-2 no-scrollbar justify-start sm:justify-center"
+      className="flex overflow-x-auto pb-2 mb-8 gap-2 no-scrollbar justify-start sm:justify-center"
     >
       {filters.map((filter) => {
         const isActive = activeCategory === filter.id;
@@ -30,10 +30,8 @@ export default function ProjectFilter({ activeCategory, onChange, projects = [] 
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(filter.id)}
-            className={`px-4 py-2 whitespace-nowrap rounded-lg font-bold neo-btn shrink-0 cursor-pointer ${
-              isActive
-                ? 'bg-[#2563EB] text-white'
-                : 'bg-white text-[#14171F] hover:bg-[#F6F5F0]'
+            className={`px-4 py-2 whitespace-nowrap rounded-full text-xs font-semibold shrink-0 cursor-pointer transition-all ${
+              isActive ? 'btn-primary' : 'btn-secondary'
             }`}
           >
             {filter.label}

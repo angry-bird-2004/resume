@@ -8,58 +8,58 @@ export default function ContactLinks({ onCopy }) {
 
   const links = [
     {
-      label: 'WhatsApp Chat',
+      label: 'WhatsApp',
       value: profile.phoneDisplay,
       href: profile.whatsappUrl,
       icon: MessageSquare,
       external: true,
-      iconBg: 'bg-[#D1FAE5] text-[#047857] border-[#10B981]/40',
+      iconClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-400/25',
       copyValue: profile.phoneDisplay,
     },
     {
-      label: 'Gmail',
+      label: 'Email',
       value: profile.email,
       href: `mailto:${profile.email}`,
       icon: Mail,
       external: false,
-      iconBg: 'bg-[#FDECE8] text-[#E85D3F] border-[#E85D3F]/40',
+      iconClass: 'bg-violet-500/15 text-violet-400 border-violet-400/25',
       copyValue: profile.email,
     },
     {
-      label: 'Phone Call',
+      label: 'Phone',
       value: profile.phoneDisplay,
       href: `tel:${profile.phone}`,
       icon: Phone,
       external: false,
-      iconBg: 'bg-[#DBEAFE] text-[#1D4ED8] border-[#2563EB]/40',
+      iconClass: 'bg-sky-500/15 text-sky-400 border-sky-400/25',
       copyValue: profile.phoneDisplay,
     },
     {
-      label: 'LinkedIn Profile',
+      label: 'LinkedIn',
       value: profile.linkedinHandle || profile.linkedinUrl,
       href: profile.linkedinUrl,
       icon: Linkedin,
       external: true,
-      iconBg: 'bg-[#DBEAFE] text-[#1D4ED8] border-[#2563EB]/40',
+      iconClass: 'bg-indigo-500/15 text-indigo-400 border-indigo-400/25',
     },
     {
-      label: 'GitHub Profile',
+      label: 'GitHub',
       value: profile.githubHandle || profile.githubUrl,
       href: profile.githubUrl,
       icon: Github,
       external: true,
-      iconBg: 'bg-[#F6F5F0] text-[#14171F] border-[#14171F]/40',
+      iconClass: 'bg-purple-500/15 text-purple-400 border-purple-400/25',
     },
   ];
 
   return (
-    <div className="lg:col-span-5 space-y-3">
+    <div className="space-y-3">
       {links.map((link) => {
         const Icon = link.icon;
         return (
           <div
             key={link.label}
-            className="bg-white neo-box neo-card-hover rounded-2xl p-3.5 sm:p-4 flex items-center gap-3"
+            className="glass-card glass-card-hover rounded-2xl p-3.5 sm:p-4 flex items-center gap-3"
           >
             <a
               href={link.href}
@@ -67,18 +67,18 @@ export default function ContactLinks({ onCopy }) {
               rel={link.external ? 'noopener noreferrer' : undefined}
               className="flex items-center gap-3.5 flex-1 min-w-0 group"
             >
-              <div className={`p-2.5 rounded-xl border-[1.5px] ${link.iconBg} shrink-0`}>
+              <div className={`p-2.5 rounded-xl border ${link.iconClass} shrink-0`}>
                 <Icon className="w-5 h-5" />
               </div>
               <div className="overflow-hidden min-w-0 flex-1">
-                <p className="text-[10px] font-mono font-bold uppercase text-[#14171F]/55">
+                <p className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                   {link.label}
                 </p>
-                <p className="text-sm font-bold text-[#14171F] group-hover:text-[#2563EB] truncate transition-colors">
+                <p className="text-sm font-bold truncate group-hover:text-violet-400 transition-colors" style={{ color: 'var(--text-primary)' }}>
                   {link.value}
                 </p>
               </div>
-              <ExternalLink className="w-4 h-4 text-[#14171F]/40 group-hover:text-[#2563EB] shrink-0 transition-colors" />
+              <ExternalLink className="w-4 h-4 opacity-40 group-hover:opacity-100 group-hover:text-violet-400 shrink-0 transition-all" />
             </a>
 
             {link.copyValue && onCopy && (
@@ -87,7 +87,7 @@ export default function ContactLinks({ onCopy }) {
                 onClick={() => onCopy(link.copyValue, link.label)}
                 aria-label={`Copy ${link.label}`}
                 title={`Copy ${link.label}`}
-                className="p-2 rounded-lg bg-[#F6F5F0] border border-[#14171F]/25 text-[#14171F]/70 hover:text-[#14171F] hover:bg-[#DBEAFE] transition-colors shrink-0 cursor-pointer"
+                className="btn-secondary p-2 rounded-xl shrink-0 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
               </button>

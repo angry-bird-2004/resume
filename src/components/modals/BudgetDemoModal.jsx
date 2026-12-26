@@ -45,7 +45,8 @@ export default function BudgetDemoModal({ onClose }) {
 
   const totalSpent = demoState.expenses.reduce((sum, item) => sum + item.amount, 0);
   const remaining = demoState.income - totalSpent;
-  const spentPct = demoState.income > 0 ? Math.min(100, Math.round((totalSpent / demoState.income) * 100)) : 0;
+  const spentPct =
+    demoState.income > 0 ? Math.min(100, Math.round((totalSpent / demoState.income) * 100)) : 0;
 
   const formatMoney = (usdValue) => {
     if (currency === 'PKR') {
@@ -95,24 +96,27 @@ export default function BudgetDemoModal({ onClose }) {
   };
 
   return (
-    <ModalWrapper
-      onClose={onClose}
-      maxWidth="max-w-lg"
-      accentShadow="shadow-[6px_6px_0px_#2563EB]"
-    >
+    <ModalWrapper onClose={onClose} maxWidth="max-w-lg">
       <div className="space-y-1 pr-10">
-        <span className="inline-block px-2 py-0.5 rounded bg-[#DBEAFE] text-[#1D4ED8] text-[10px] font-mono font-bold">
+        <span
+          className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border"
+          style={{
+            background: 'var(--bg-pill)',
+            borderColor: 'var(--border-accent)',
+            color: 'var(--accent-soft)',
+          }}
+        >
           LIVE REACT DEMO · LOCALSTORAGE
         </span>
-        <h3 className="text-lg sm:text-xl font-black text-[#14171F]">
-          Smart Budget Tracker Simulator
+        <h3 className="text-xl font-extrabold" style={{ color: 'var(--text-primary)' }}>
+          Smart Budget Tracker
         </h3>
       </div>
 
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <label htmlFor="budget-income" className="font-mono font-bold text-[#14171F]/70">
+          <label htmlFor="budget-income" className="font-mono font-semibold" style={{ color: 'var(--text-muted)' }}>
             Budget ($):
           </label>
           <input
@@ -121,7 +125,7 @@ export default function BudgetDemoModal({ onClose }) {
             min="0"
             value={demoState.income}
             onChange={(e) => handleIncomeChange(e.target.value)}
-            className="w-28 px-2.5 py-1.5 rounded-lg bg-[#F6F5F0] border-[1.5px] border-[#14171F] font-mono font-bold text-xs"
+            className="surface-input w-28 px-2.5 py-1.5 rounded-xl font-mono font-bold text-xs"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -130,8 +134,8 @@ export default function BudgetDemoModal({ onClose }) {
               key={code}
               type="button"
               onClick={() => setCurrency(code)}
-              className={`px-2.5 py-1 rounded-md font-mono font-bold border-[1.5px] border-[#14171F] cursor-pointer ${
-                currency === code ? 'bg-[#14171F] text-white' : 'bg-white text-[#14171F]'
+              className={`px-3 py-1.5 rounded-lg font-mono font-bold cursor-pointer transition-all ${
+                currency === code ? 'btn-primary' : 'btn-secondary'
               }`}
             >
               {code}
@@ -141,49 +145,41 @@ export default function BudgetDemoModal({ onClose }) {
             type="button"
             onClick={handleReset}
             title="Reset demo"
-            className="p-1.5 rounded-md bg-[#F6F5F0] border-[1.5px] border-[#14171F] hover:bg-[#FDECE8] hover:text-[#E85D3F] cursor-pointer"
+            className="btn-secondary p-1.5 rounded-lg cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* KPI Summary */}
-      <div className="grid grid-cols-3 gap-2.5 text-center font-mono">
-        <div className="p-2.5 rounded-xl bg-[#D1FAE5] border-[1.5px] border-[#14171F]">
-          <p className="text-[10px] text-[#047857] font-bold">INCOME</p>
-          <p className="text-xs sm:text-sm font-black text-[#14171F] truncate">
-            {formatMoney(demoState.income)}
-          </p>
+      {/* Summary KPIs */}
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2.5 text-center font-mono">
+        <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/25">
+          <p className="text-[10px] text-emerald-400 font-semibold">INCOME</p>
+          <p className="text-xs sm:text-sm font-extrabold truncate mt-0.5">{formatMoney(demoState.income)}</p>
         </div>
-        <div className="p-2.5 rounded-xl bg-[#FDECE8] border-[1.5px] border-[#14171F]">
-          <p className="text-[10px] text-[#E85D3F] font-bold">SPENT</p>
-          <p className="text-xs sm:text-sm font-black text-[#14171F] truncate">
-            {formatMoney(totalSpent)}
-          </p>
+        <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/25">
+          <p className="text-[10px] text-rose-400 font-semibold">SPENT</p>
+          <p className="text-xs sm:text-sm font-extrabold truncate mt-0.5">{formatMoney(totalSpent)}</p>
         </div>
-        <div className="p-2.5 rounded-xl bg-[#DBEAFE] border-[1.5px] border-[#14171F]">
-          <p className="text-[10px] text-[#1D4ED8] font-bold">BALANCE</p>
-          <p
-            className={`text-xs sm:text-sm font-black truncate ${
-              remaining < 0 ? 'text-[#E85D3F]' : 'text-[#14171F]'
-            }`}
-          >
+        <div className="p-3 rounded-2xl bg-violet-500/10 border border-violet-400/25">
+          <p className="text-[10px] text-violet-400 font-semibold">BALANCE</p>
+          <p className={`text-xs sm:text-sm font-extrabold truncate mt-0.5 ${remaining < 0 ? 'text-rose-400' : ''}`}>
             {formatMoney(remaining)}
           </p>
         </div>
       </div>
 
-      {/* Visual Breakdown Bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between text-[11px] font-mono text-[#14171F]/70">
+      {/* Breakdown Bar */}
+      <div className="space-y-1.5">
+        <div className="flex justify-between text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
           <span>Budget Usage</span>
-          <span className="font-bold">{spentPct}%</span>
+          <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{spentPct}%</span>
         </div>
-        <div className="h-3 bg-[#F6F5F0] rounded-full border-[1.5px] border-[#14171F] overflow-hidden">
+        <div className="h-2.5 rounded-full overflow-hidden border" style={{ background: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}>
           <div
-            className={`h-full transition-all duration-300 ${
-              spentPct >= 90 ? 'bg-[#E85D3F]' : 'bg-[#2563EB]'
+            className={`h-full rounded-full transition-all duration-300 bg-gradient-to-r ${
+              spentPct >= 90 ? 'from-rose-500 to-orange-400' : 'from-violet-500 via-indigo-500 to-sky-400'
             }`}
             style={{ width: `${spentPct}%` }}
           />
@@ -193,16 +189,19 @@ export default function BudgetDemoModal({ onClose }) {
       {/* Add Form */}
       <form
         onSubmit={handleAddExpense}
-        className="space-y-2 p-3.5 rounded-xl bg-[#F6F5F0] border-[1.5px] border-[#14171F]"
+        className="space-y-2.5 p-4 rounded-2xl border"
+        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
       >
-        <p className="text-xs font-bold text-[#14171F]">Add Simulated Expense (USD)</p>
+        <p className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+          Add Simulated Expense (USD)
+        </p>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={expTitle}
             onChange={(e) => setExpTitle(e.target.value)}
             placeholder="e.g., Domain Hosting"
-            className="w-full sm:w-2/3 px-3 py-2 rounded-lg bg-white border-[1.5px] border-[#14171F] text-xs"
+            className="surface-input w-full sm:w-2/3 px-3 py-2.5 rounded-xl text-xs"
           />
           <input
             type="number"
@@ -211,40 +210,39 @@ export default function BudgetDemoModal({ onClose }) {
             value={expAmount}
             onChange={(e) => setExpAmount(e.target.value)}
             placeholder="$ Amount"
-            className="w-full sm:w-1/3 px-3 py-2 rounded-lg bg-white border-[1.5px] border-[#14171F] text-xs font-mono"
+            className="surface-input w-full sm:w-1/3 px-3 py-2.5 rounded-xl text-xs font-mono"
           />
         </div>
-        {error && <p className="text-[11px] text-[#E85D3F] font-semibold">{error}</p>}
+        {error && <p className="text-[11px] text-rose-400 font-semibold">{error}</p>}
         <button
           type="submit"
-          className="w-full py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs neo-btn inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full py-2.5 rounded-xl btn-primary font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" /> Add Expense
         </button>
       </form>
 
       {/* Expense List */}
-      <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+      <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
         {demoState.expenses.length === 0 ? (
-          <p className="text-xs font-mono text-[#14171F]/50 text-center py-3">
+          <p className="text-xs font-mono text-center py-4" style={{ color: 'var(--text-muted)' }}>
             No expenses added yet.
           </p>
         ) : (
           demoState.expenses.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-[#14171F]/20 text-xs"
+              className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs"
+              style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
             >
               <span className="font-medium truncate">{item.title}</span>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="font-mono font-bold text-[#E85D3F]">
-                  -{formatMoney(item.amount)}
-                </span>
+                <span className="font-mono font-bold text-rose-400">-{formatMoney(item.amount)}</span>
                 <button
                   type="button"
                   onClick={() => handleDeleteExpense(item.id)}
                   aria-label={`Remove ${item.title}`}
-                  className="p-1 rounded text-[#14171F]/50 hover:text-[#E85D3F] hover:bg-[#FDECE8] cursor-pointer"
+                  className="p-1 rounded-lg opacity-60 hover:opacity-100 hover:text-rose-400 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -254,7 +252,7 @@ export default function BudgetDemoModal({ onClose }) {
         )}
       </div>
 
-      <p className="text-[11px] text-[#14171F]/60">
+      <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
         Changes persist in browser LocalStorage. {currency === 'PKR' ? `(1 USD = ${PKR_RATE} PKR demo rate)` : ''}
       </p>
     </ModalWrapper>

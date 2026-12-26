@@ -1,34 +1,39 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Menu, X, FileText } from 'lucide-react';
-import saifImage from '../../assets/saif.jpg';
+import { ChevronDown, Menu, X, Sun, Moon, FileText, Search } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
-
-const formatTitle = (title) =>
-  title.replace(/\b\w+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
 
 export default function Header({
   activeSection,
   onSelectCategory,
   onOpenDemo,
   onOpenResume,
+  onOpenCommandPalette,
 }) {
-  const { data } = usePortfolio();
-  const { profile, sections, skills, projects } = data;
+  const { data, theme, toggleTheme } = usePortfolio();
+  const { profile, sections, projects } = data;
 
-  const [openMenu, setOpenMenu] = useState(null); // 'skills' | 'projects' | null
+  const [openProjects, setOpenProjects] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
-        setOpenMenu(null);
+        setOpenProjects(false);
         setMobileOpen(false);
       }
     };
     const onEscape = (e) => {
       if (e.key === 'Escape') {
-        setOpenMenu(null);
+        setOpenProjects(false);
         setMobileOpen(false);
       }
     };
@@ -41,236 +46,247 @@ export default function Header({
   }, []);
 
   const jumpTo = (id) => {
-    setOpenMenu(null);
+    setOpenProjects(false);
     setMobileOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const navLinkClass = (id) =>
-    `transition-colors cursor-pointer ${
-      activeSection === id
-        ? 'text-[#2563EB] underline decoration-2 underline-offset-4'
-        : 'text-[#14171F] hover:text-[#2563EB]'
-    }`;
-
-  const mobileItems = [
-    sections.hero && { id: 'about', label: 'Overview' },
+  const navItems = [
+    sections.hero && { id: 'home', label: 'Home' },
+    sections.about && { id: 'about', label: 'About' },
+    sections.services && { id: 'services', label: 'Services' },
     sections.skills && { id: 'skills', label: 'Skills' },
-    sections.projects && { id: 'projects', label: 'Projects' },
-    sections.estimator && { id: 'estimator', label: 'Cost Calculator' },
+    sections.projects && { id: 'projects', label: 'Projects', hasDropdown: true },
     sections.education && { id: 'education', label: 'Education' },
     sections.contact && { id: 'contact', label: 'Contact' },
   ].filter(Boolean);
 
   return (
-    <header ref={navRef} className="sticky top-0 z-40 pt-3 px-4 sm:px-6 lg:px-8 no-print">
-      <div className="max-w-7xl mx-auto bg-white neo-box rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand */}
+    <header
+      ref={navRef}
+      className={`glass-header sticky top-0 z-40 transition-shadow duration-300 no-print ${
+        scrolled ? 'glass-header-scrolled' : ''
+      }`}
+    >
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Brand Wordmark */}
         <button
           type="button"
-          onClick={() => (sections.hero ? jumpTo('about') : window.scrollTo({ top: 0, behavior: 'smooth' }))}
-          className="flex items-center gap-3 shrink-0 text-left cursor-pointer"
+          onClick={() =>
+            sections.hero
+              ? jumpTo('home')
+              : window.scrollTo({ top: 0, behavior: 'smooth' })
+          }
+          className="flex items-center gap-2 shrink-0 cursor-pointer group"
         >
-          <img
-            src={saifImage}
-            alt={profile.displayName || profile.name}
-            className="w-10 h-10 rounded-lg object-cover object-[center_25%] border-2 border-[#14171F]"
-          />
-          <div className="leading-tight">
-            <div className="font-extrabold text-sm text-[#14171F] tracking-tight">
-              {profile.name}
-            </div>
-            <div className="text-[10px] font-mono text-[#14171F]/65">
-              {profile.shortRole}
-            </div>
-          </div>
+          <span
+            className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm text-white shadow-lg"
+            style={{ background: 'linear-gradient(135deg, #7c3aed, #38bdf8)' }}
+          >
+            {(profile.brandMark || profile.displayName || 'S').charAt(0).toUpperCase()}
+          </span>
+          <span className="font-extrabold text-base sm:text-lg tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            {profile.brandMark || 'Saif'}
+            <span className="text-gradient">.</span>
+          </span>
         </button>
 
-        {/* Desktop Nav + Dropdowns */}
-        <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold">
-          {sections.hero && (
-            <button type="button" onClick={() => jumpTo('about')} className={navLinkClass('about')}>
-              Overview
-            </button>
-          )}
-
-          {/* Skills Dropdown */}
-          {sections.skills && (
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={openMenu === 'skills'}
-                onClick={() => setOpenMenu(openMenu === 'skills' ? null : 'skills')}
-                className={`inline-flex items-center gap-1 ${navLinkClass('skills')}`}
-              >
-                Skills{' '}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${openMenu === 'skills' ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {openMenu === 'skills' && (
-                <div className="absolute left-0 mt-3 w-52 bg-white neo-box rounded-xl py-1.5 z-50 animate-fadeIn">
-                  {skills.map((cat) => (
-                    <button
-                      key={cat.title}
-                      type="button"
-                      onClick={() => jumpTo('skills')}
-                      className="w-full text-left px-4 py-2 text-xs hover:bg-[#F6F5F0] font-medium cursor-pointer flex items-center justify-between gap-2"
-                    >
-                      <span className="truncate">{formatTitle(cat.title)}</span>
-                      <span className="text-[10px] font-mono text-[#14171F]/50">
-                        {cat.skills.length}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Projects Dropdown */}
-          {sections.projects && (
-            <div className="relative">
-              <button
-                type="button"
-                aria-expanded={openMenu === 'projects'}
-                onClick={() => setOpenMenu(openMenu === 'projects' ? null : 'projects')}
-                className={`inline-flex items-center gap-1 ${navLinkClass('projects')}`}
-              >
-                Projects{' '}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${openMenu === 'projects' ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {openMenu === 'projects' && (
-                <div className="absolute left-0 mt-3 w-60 bg-white neo-box rounded-xl py-1.5 z-50 animate-fadeIn">
+        {/* Desktop Nav */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            if (item.hasDropdown) {
+              return (
+                <div key={item.id} className="relative">
                   <button
                     type="button"
-                    onClick={() => {
-                      onSelectCategory?.('all');
-                      jumpTo('projects');
+                    aria-expanded={openProjects}
+                    onClick={() => setOpenProjects((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      isActive ? 'text-violet-400' : 'hover:text-violet-400'
+                    }`}
+                    style={{
+                      color: isActive ? 'var(--accent-soft)' : 'var(--text-secondary)',
+                      background: isActive ? 'var(--bg-pill)' : 'transparent',
                     }}
-                    className="w-full text-left px-4 py-2 text-xs font-bold text-[#2563EB] hover:bg-[#F6F5F0] cursor-pointer"
                   >
-                    All Works ({projects.length})
+                    {item.label}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform ${openProjects ? 'rotate-180' : ''}`}
+                    />
                   </button>
-                  {projects.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setOpenMenu(null);
-                        if (p.hasDemo) {
-                          onOpenDemo?.(p.hasDemo);
-                        } else {
+                  {openProjects && (
+                    <div
+                      className="absolute left-0 mt-2.5 w-60 rounded-2xl p-1.5 z-50 animate-fadeIn border shadow-2xl"
+                      style={{
+                        background: 'var(--bg-card-solid)',
+                        borderColor: 'var(--border-accent)',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
                           onSelectCategory?.('all');
                           jumpTo('projects');
-                        }
-                      }}
-                      className="w-full text-left px-4 py-2 text-xs hover:bg-[#F6F5F0] cursor-pointer flex items-center justify-between gap-2"
-                    >
-                      <span className="truncate">{p.navLabel || p.title}</span>
-                      {p.hasDemo && (
-                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#DBEAFE] text-[#1D4ED8] shrink-0">
-                          DEMO
-                        </span>
-                      )}
-                    </button>
-                  ))}
+                        }}
+                        className="w-full text-left px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-violet-500/10 cursor-pointer flex items-center justify-between"
+                        style={{ color: 'var(--accent-soft)' }}
+                      >
+                        <span>All Projects</span>
+                        <span className="font-mono text-[10px]">{projects.length}</span>
+                      </button>
+                      <div className="my-1 border-t" style={{ borderColor: 'var(--border-subtle)' }} />
+                      {projects.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => {
+                            setOpenProjects(false);
+                            if (p.hasDemo) {
+                              onOpenDemo?.(p.hasDemo);
+                            } else {
+                              onSelectCategory?.('all');
+                              jumpTo('projects');
+                            }
+                          }}
+                          className="w-full text-left px-3.5 py-2 rounded-xl text-xs hover:bg-violet-500/10 cursor-pointer flex items-center justify-between gap-2"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          <span className="truncate">{p.navLabel || p.title}</span>
+                          {p.hasDemo && (
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-400 border border-violet-400/25 shrink-0">
+                              DEMO
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+              );
+            }
 
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => jumpTo(item.id)}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer hover:bg-violet-500/10"
+                style={{
+                  color: isActive ? 'var(--accent-soft)' : 'var(--text-secondary)',
+                  background: isActive ? 'var(--bg-pill)' : 'transparent',
+                }}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Actions: Quick Search (Ctrl+K) + Theme Toggle + Download CV */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open quick command palette"
+            title="Quick Jump (Ctrl+K)"
+            className="btn-secondary h-9 px-2.5 sm:px-3 rounded-xl flex items-center gap-2 cursor-pointer text-xs font-mono"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden xl:inline text-[10px]">Ctrl+K</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-300" />
+            ) : (
+              <Moon className="w-4 h-4 text-violet-600" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-primary text-xs font-bold cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Download CV
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle Menu"
+            aria-expanded={mobileOpen}
+            className="lg:hidden btn-secondary w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown */}
+      {mobileOpen && (
+        <div
+          className="lg:hidden border-t px-4 py-4 space-y-1 animate-fadeIn"
+          style={{
+            background: 'var(--bg-card-solid)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => jumpTo(item.id)}
+                className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer transition-colors"
+                style={{
+                  color: isActive ? 'var(--accent-soft)' : 'var(--text-secondary)',
+                  background: isActive ? 'var(--bg-pill)' : 'transparent',
+                }}
+              >
+                {item.label}
+              </button>
+            );
+          })}
           {sections.estimator && (
             <button
               type="button"
               onClick={() => jumpTo('estimator')}
-              className={navLinkClass('estimator')}
+              className="block w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+              style={{
+                color: activeSection === 'estimator' ? 'var(--accent-soft)' : 'var(--text-secondary)',
+                background: activeSection === 'estimator' ? 'var(--bg-pill)' : 'transparent',
+              }}
             >
-              Cost Calculator
+              Cost Estimator
             </button>
           )}
-          {sections.education && (
-            <button
-              type="button"
-              onClick={() => jumpTo('education')}
-              className={navLinkClass('education')}
-            >
-              Education
-            </button>
-          )}
-          {sections.contact && (
-            <button
-              type="button"
-              onClick={() => jumpTo('contact')}
-              className={navLinkClass('contact')}
-            >
-              Contact
-            </button>
-          )}
-        </nav>
-
-        {/* Right Status + Hire Me */}
-        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
-          <span className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDECE8] border border-[#E85D3F]/40 text-[#E85D3F] text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E85D3F] animate-pulse" />
-            AVAILABLE FOR HIRE
-          </span>
-          {sections.contact && (
-            <button
-              type="button"
-              onClick={() => jumpTo('contact')}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold neo-btn cursor-pointer"
-            >
-              HIRE ME
-            </button>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 rounded-lg border-[1.5px] border-[#14171F] bg-white hover:bg-[#F6F5F0] cursor-pointer"
-          aria-label="Toggle Menu"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {mobileOpen && (
-        <div className="lg:hidden max-w-7xl mx-auto mt-2 bg-white neo-box rounded-2xl p-4 space-y-1.5 text-sm font-semibold animate-fadeIn">
-          {mobileItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => jumpTo(item.id)}
-              className={`block w-full text-left px-3 py-2.5 rounded-lg transition-colors cursor-pointer ${
-                activeSection === item.id
-                  ? 'bg-[#DBEAFE] text-[#1D4ED8] font-bold'
-                  : 'hover:bg-[#F6F5F0] text-[#14171F]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-          <div className="pt-2 mt-2 border-t border-[#14171F]/10 flex gap-2">
+          <div className="pt-3 mt-2 border-t flex gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenResume?.();
               }}
-              className="flex-1 py-2.5 px-3 rounded-lg bg-white text-[#14171F] text-xs font-bold neo-btn inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 px-3 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5" /> Resume
+              <FileText className="w-3.5 h-3.5" /> Download CV
             </button>
             {sections.contact && (
               <button
                 type="button"
                 onClick={() => jumpTo('contact')}
-                className="flex-1 py-2.5 px-3 rounded-lg bg-[#2563EB] text-white text-xs font-bold neo-btn cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl btn-secondary text-xs font-bold cursor-pointer"
               >
                 Hire Me
               </button>

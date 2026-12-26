@@ -1,23 +1,42 @@
 import React from 'react';
+import ScrollReveal from './ScrollReveal';
 
-export default function SectionHeader({ tag, title, subtitle, compact = false, align = 'left' }) {
-  const alignClass = align === 'center' ? 'text-center mx-auto' : 'text-left';
+export default function SectionHeader({ tag, title, subtitle, align = 'center', compact = false }) {
+  const alignClass = align === 'center' ? 'text-center mx-auto items-center' : 'text-left items-start';
 
   return (
-    <div className={`space-y-2 ${compact ? 'mb-5 sm:mb-6' : 'mb-6 sm:mb-8'} ${alignClass}`}>
+    <ScrollReveal
+      variant="fade-up"
+      duration={580}
+      className={`flex flex-col ${alignClass} ${compact ? 'mb-8 sm:mb-10' : 'mb-10 sm:mb-12'} space-y-3`}
+    >
       {tag && (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white border-[1.5px] border-[#14171F] text-[11px] font-mono font-bold text-[#2563EB] uppercase tracking-wider shadow-[2px_2px_0px_#14171F]">
-          // {tag}
+        <span
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest border"
+          style={{
+            background: 'var(--bg-pill)',
+            borderColor: 'var(--border-accent)',
+            color: 'var(--accent-soft)',
+          }}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+          {tag}
         </span>
       )}
-      <h2 className="text-2xl sm:text-3xl font-black text-[#14171F] tracking-tight">
+      <h2
+        className="text-2xl sm:text-4xl font-extrabold tracking-tight"
+        style={{ color: 'var(--text-primary)' }}
+      >
         {title}
       </h2>
       {subtitle && (
-        <p className={`text-[#14171F]/70 text-xs sm:text-sm max-w-2xl ${align === 'center' ? 'mx-auto' : ''}`}>
+        <p
+          className="text-sm sm:text-base max-w-2xl leading-relaxed"
+          style={{ color: 'var(--text-muted)' }}
+        >
           {subtitle}
         </p>
       )}
-    </div>
+    </ScrollReveal>
   );
 }

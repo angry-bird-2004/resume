@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 export default function ModalWrapper({
   onClose,
   maxWidth = 'max-w-lg',
-  accentShadow = 'shadow-[6px_6px_0px_#14171F]',
   children,
   className = '',
 }) {
@@ -30,16 +29,22 @@ export default function ModalWrapper({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
-      className={`print-only-modal fixed inset-0 z-50 bg-[#14171F]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 ${className}`}
+      className={`print-only-modal fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 ${className}`}
     >
       <div
-        className={`bg-white ${maxWidth} w-full max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 border-2 border-[#14171F] ${accentShadow} space-y-4 text-[#14171F] relative animate-fadeIn`}
+        className={`${maxWidth} w-full max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl p-4 sm:p-7 border space-y-4 sm:space-y-5 relative animate-fadeIn`}
+        style={{
+          background: 'var(--bg-card-solid)',
+          borderColor: 'var(--border-accent)',
+          color: 'var(--text-primary)',
+          boxShadow: '0 25px 70px -15px rgba(0, 0, 0, 0.7), 0 0 40px -20px rgba(124, 58, 237, 0.6)',
+        }}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="no-print absolute top-4 right-4 p-2 rounded-lg bg-[#F6F5F0] border-[1.5px] border-[#14171F] text-[#14171F] hover:bg-[#FDECE8] hover:text-[#E85D3F] transition-colors cursor-pointer"
+          className="no-print btn-secondary absolute top-4 right-4 w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

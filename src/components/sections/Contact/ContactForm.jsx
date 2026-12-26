@@ -18,8 +18,7 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
     }
   }, [inquiryDraft]);
 
-  const buildBody = () =>
-    `Name: ${formName}\nEmail: ${formEmail}\n\nMessage:\n${formMsg}`;
+  const buildBody = () => `Name: ${formName}\nEmail: ${formEmail}\n\nMessage:\n${formMsg}`;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -56,18 +55,19 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
   };
 
   return (
-    <div className="lg:col-span-7">
-      <div className="bg-white neo-box rounded-2xl p-5 sm:p-7">
+    <div>
+      <div className="glass-card rounded-3xl p-4 sm:p-8">
         <div className="flex items-center justify-between gap-2 mb-5">
-          <h3 className="text-lg sm:text-xl font-black text-[#14171F] flex items-center gap-2">
-            <Send className="w-5 h-5 text-[#2563EB]" />
-            Send Quick Message
+          <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+            <Send className="w-5 h-5 text-violet-400" />
+            Send a Message
           </h3>
           {(formName || formEmail || formSubject || formMsg) && (
             <button
               type="button"
               onClick={handleReset}
-              className="text-xs font-mono font-bold text-[#14171F]/60 hover:text-[#E85D3F] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-mono font-semibold hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer"
+              style={{ color: 'var(--text-muted)' }}
             >
               <RotateCcw className="w-3 h-3" /> Clear
             </button>
@@ -79,7 +79,8 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
             <div>
               <label
                 htmlFor="form-name"
-                className="block text-[11px] font-mono font-bold text-[#14171F]/70 mb-1.5"
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: 'var(--text-secondary)' }}
               >
                 Your Name *
               </label>
@@ -90,13 +91,14 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
                 placeholder="John Doe"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F5F0] border-[1.5px] border-[#14171F] text-[#14171F] placeholder-[#14171F]/40 focus:outline-none focus:border-[#2563EB] text-sm"
+                className="surface-input w-full px-4 py-3 rounded-xl text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="form-email"
-                className="block text-[11px] font-mono font-bold text-[#14171F]/70 mb-1.5"
+                className="block text-xs font-medium mb-1.5"
+                style={{ color: 'var(--text-secondary)' }}
               >
                 Your Email *
               </label>
@@ -107,7 +109,7 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
                 value={formEmail}
                 onChange={(e) => setFormEmail(e.target.value)}
                 placeholder="john@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F5F0] border-[1.5px] border-[#14171F] text-[#14171F] placeholder-[#14171F]/40 focus:outline-none focus:border-[#2563EB] text-sm"
+                className="surface-input w-full px-4 py-3 rounded-xl text-sm"
               />
             </div>
           </div>
@@ -115,7 +117,8 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
           <div>
             <label
               htmlFor="form-subject"
-              className="block text-[11px] font-mono font-bold text-[#14171F]/70 mb-1.5"
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: 'var(--text-secondary)' }}
             >
               Subject
             </label>
@@ -124,17 +127,18 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
               id="form-subject"
               value={formSubject}
               onChange={(e) => setFormSubject(e.target.value)}
-              placeholder="Frontend Development / Hiring Inquiry"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F5F0] border-[1.5px] border-[#14171F] text-[#14171F] placeholder-[#14171F]/40 focus:outline-none focus:border-[#2563EB] text-sm"
+              placeholder="React Web App / Hiring Inquiry"
+              className="surface-input w-full px-4 py-3 rounded-xl text-sm"
             />
           </div>
 
           <div>
             <label
               htmlFor="form-msg"
-              className="block text-[11px] font-mono font-bold text-[#14171F]/70 mb-1.5"
+              className="block text-xs font-medium mb-1.5"
+              style={{ color: 'var(--text-secondary)' }}
             >
-              Message *
+              Your Message *
             </label>
             <textarea
               id="form-msg"
@@ -142,22 +146,22 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
               required
               value={formMsg}
               onChange={(e) => setFormMsg(e.target.value)}
-              placeholder="Describe your project or role details..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F5F0] border-[1.5px] border-[#14171F] text-[#14171F] placeholder-[#14171F]/40 focus:outline-none focus:border-[#2563EB] text-sm resize-none"
+              placeholder="Tell me about your project, timeline, or role..."
+              className="surface-input w-full px-4 py-3 rounded-xl text-sm resize-none"
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
             <button
               type="submit"
-              className="flex-1 py-3 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm neo-btn inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-3 px-5 rounded-xl btn-primary font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Send className="w-4 h-4" /> Send via Email
+              <Send className="w-4 h-4" /> Send Message
             </button>
             <button
               type="button"
               onClick={handleSendWhatsApp}
-              className="flex-1 py-3 px-5 rounded-xl bg-[#10B981] hover:bg-[#059669] text-[#14171F] font-bold text-sm neo-btn inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-3 px-5 rounded-xl font-bold text-sm border border-emerald-400/35 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" /> Send via WhatsApp
             </button>

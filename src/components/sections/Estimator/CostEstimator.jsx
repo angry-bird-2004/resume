@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { MessageSquare, Mail } from 'lucide-react';
+import { Calculator, MessageSquare, Mail } from 'lucide-react';
 import { usePortfolio } from '../../../context/PortfolioContext';
+import ScrollReveal from '../../common/ScrollReveal';
 
 const TYPES = [
-  { id: 'frontend', label: 'Frontend Web App', base: 150 },
+  { id: 'frontend', label: 'Frontend App', base: 150 },
   { id: 'fullstack', label: 'Full-Stack', base: 300 },
+  { id: 'landing', label: 'Landing Page', base: 110 },
   { id: 'bugfix', label: 'Bug Fix', base: 80 },
 ];
 
@@ -51,83 +53,111 @@ export default function CostEstimator({ onAttachQuote, onNotify }) {
   };
 
   return (
-    <section id="estimator" className="py-6 sm:py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#14171F] text-white rounded-2xl px-5 py-5 border-2 border-[#14171F] shadow-[5px_5px_0px_#2563EB] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div className="space-y-2.5 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-bold text-[#38BDF8] tracking-wide">
-                PROJECT COST ESTIMATOR
-              </span>
-              <span className="text-slate-400 font-mono">// Select Scope For Instant Quote</span>
-            </div>
+    <section id="estimator" className="py-10 sm:py-14">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal variant="scale" duration={620}>
+          <div
+            className="glass-card rounded-3xl p-4 sm:p-6 lg:p-8 relative overflow-hidden"
+            style={{ borderColor: 'var(--border-accent)' }}
+          >
+            {/* Ambient glow corner */}
+            <div
+              className="animate-orb absolute -top-24 -right-24 w-64 h-64 rounded-full blur-3xl opacity-25 pointer-events-none"
+              style={{ background: 'linear-gradient(135deg, #7c3aed, #38bdf8)' }}
+            />
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {TYPES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setType(t.id)}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer border ${
-                    type === t.id
-                      ? 'bg-[#2563EB] text-white border-[#38BDF8]'
-                      : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                  }`}
+          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                  style={{
+                    background: 'var(--bg-pill)',
+                    borderColor: 'var(--border-accent)',
+                    color: 'var(--accent-soft)',
+                  }}
                 >
-                  {t.label}
-                </button>
-              ))}
-              <select
-                aria-label="Project pages"
-                value={pages}
-                onChange={(e) => setPages(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-100 border border-slate-600 focus:outline-none focus:border-[#38BDF8]"
-              >
-                {PAGE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
+                  <Calculator className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                    Instant Project Cost Estimator
+                  </h3>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    Select your scope and get an immediate ballpark quote.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setType(t.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+                      type === t.id ? 'btn-primary' : 'btn-secondary'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
                 ))}
-              </select>
-              <select
-                aria-label="Timeline urgency"
-                value={urgency}
-                onChange={(e) => setUrgency(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-100 border border-slate-600 focus:outline-none focus:border-[#38BDF8]"
-              >
-                <option value="standard">Standard Timeline</option>
-                <option value="fast">Fast Track (+20%)</option>
-              </select>
+                <select
+                  aria-label="Project pages"
+                  value={pages}
+                  onChange={(e) => setPages(e.target.value)}
+                  className="surface-input w-full sm:w-auto px-3 py-2 rounded-xl text-xs font-medium cursor-pointer"
+                >
+                  {PAGE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Timeline urgency"
+                  value={urgency}
+                  onChange={(e) => setUrgency(e.target.value)}
+                  className="surface-input w-full sm:w-auto px-3 py-2 rounded-xl text-xs font-medium cursor-pointer"
+                >
+                  <option value="standard">Standard Timeline</option>
+                  <option value="fast">Fast Track (+20%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0 xl:pl-6 xl:border-l" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div>
+                <span className="block text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+                  Estimated Budget
+                </span>
+                <strong className="text-2xl sm:text-3xl font-extrabold text-gradient">
+                  ${min} – ${max}
+                </strong>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {sections.contact && onAttachQuote && (
+                  <button
+                    type="button"
+                    onClick={attachToForm}
+                    className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-violet-400" /> Attach to Form
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={sendWhatsApp}
+                  className="btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Quote
+                </button>
+              </div>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="text-xs text-slate-300">
-              <span className="block text-[10px] font-mono text-slate-400">ESTIMATED BUDGET</span>
-              <strong className="text-xl font-black text-[#38BDF8]">
-                ${min} - ${max}
-              </strong>
-            </div>
-
-            {sections.contact && onAttachQuote && (
-              <button
-                type="button"
-                onClick={attachToForm}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-white hover:bg-[#DBEAFE] text-[#14171F] text-xs font-bold cursor-pointer transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 text-[#2563EB]" /> Send via Form
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={sendWhatsApp}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#E85D3F] hover:bg-[#d94d30] text-white text-xs font-bold cursor-pointer transition-colors"
-            >
-              <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Quote
-            </button>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
