@@ -94,7 +94,7 @@ function AdminGate({ onClose, onNotify }) {
             </button>
           </div>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            Enter your passcode to manage portfolio sections, services, skills, projects, and education.
+            Enter your passcode to manage your resume details and portfolio content.
           </p>
           <input
             type="password"

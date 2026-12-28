@@ -1,6 +1,5 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { PROCESS_STEPS } from '../../../data/portfolioData';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import { getIconComponent } from '../../../utils/iconMap';
 import SectionHeader from '../../common/SectionHeader';
@@ -8,7 +7,7 @@ import ScrollReveal from '../../common/ScrollReveal';
 
 export default function Services({ onRequestService }) {
   const { data } = usePortfolio();
-  const { services } = data;
+  const { services, processSteps } = data;
 
   return (
     <section id="services" className="py-14 sm:py-20">
@@ -86,7 +85,7 @@ export default function Services({ onRequestService }) {
         <ScrollReveal variant="scale" delay={80}>
           <div className="glass-card rounded-3xl p-6 sm:p-8">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {PROCESS_STEPS.map((item, idx) => (
+              {processSteps.map((item, idx) => (
                 <div
                   key={item.step}
                   className={`space-y-2 ${idx > 0 ? 'md:border-l md:pl-6' : ''}`}

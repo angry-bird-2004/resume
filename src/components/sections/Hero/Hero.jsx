@@ -1,6 +1,5 @@
 import React from 'react';
 import { ArrowRight, Mail, MessageSquare, Github, Linkedin, Copy } from 'lucide-react';
-import { TECH_STACK } from '../../../data/portfolioData';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import TypingRole from './TypingRole';
 import ProfileCard from './ProfileCard';
@@ -8,7 +7,7 @@ import ScrollReveal from '../../common/ScrollReveal';
 
 export default function Hero({ onCopy }) {
   const { data } = usePortfolio();
-  const { profile, sections } = data;
+  const { profile, sections, techStack } = data;
 
   const displayName = profile.displayName || profile.name || 'Saif Ur Rehman';
   const nameParts = displayName.trim().split(' ');
@@ -129,7 +128,7 @@ export default function Hero({ onCopy }) {
               Technologies I Work With
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
-              {TECH_STACK.map((tech, idx) => (
+              {techStack.map((tech, idx) => (
                 <div
                   key={tech.label}
                   style={{ transitionDelay: `${idx * 40}ms` }}

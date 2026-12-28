@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   PERSONAL_INFO,
+  KPI_STATS,
+  TECH_STACK,
+  PROCESS_STEPS,
   SERVICES,
   SKILL_CATEGORIES,
   PROJECTS,
@@ -25,6 +28,9 @@ const createDefaultData = () => ({
     education: true,
     contact: true,
   },
+  stats: KPI_STATS.map((stat) => ({ ...stat })),
+  techStack: TECH_STACK.map((tech) => ({ ...tech })),
+  processSteps: PROCESS_STEPS.map((step) => ({ ...step })),
   services: SERVICES.map((svc) => ({
     ...svc,
     deliverables: [...svc.deliverables],
@@ -67,6 +73,30 @@ const normalizeData = (raw) => {
     ...defaults.sections,
     ...(raw.sections && typeof raw.sections === 'object' ? raw.sections : {}),
   };
+
+  const stats = Array.isArray(raw.stats)
+    ? raw.stats.map((stat) => ({
+        value: String(stat.value ?? ''),
+        label: String(stat.label ?? ''),
+        detail: String(stat.detail ?? ''),
+      }))
+    : defaults.stats;
+
+  const techStack = Array.isArray(raw.techStack)
+    ? raw.techStack.map((tech) => ({
+        label: String(tech.label ?? ''),
+        short: String(tech.short ?? ''),
+        badge: typeof tech.badge === 'string' ? tech.badge : '',
+      }))
+    : defaults.techStack;
+
+  const processSteps = Array.isArray(raw.processSteps)
+    ? raw.processSteps.map((step, idx) => ({
+        step: String(step.step ?? String(idx + 1).padStart(2, '0')),
+        title: String(step.title ?? ''),
+        description: String(step.description ?? ''),
+      }))
+    : defaults.processSteps;
 
   const services = Array.isArray(raw.services)
     ? raw.services.map((svc, idx) => ({
@@ -129,7 +159,7 @@ const normalizeData = (raw) => {
       })
     : defaults.education;
 
-  return { profile, sections, services, skills, projects, education };
+  return { profile, sections, stats, techStack, processSteps, services, skills, projects, education };
 };
 
 const PortfolioContext = createContext(null);
@@ -198,6 +228,18 @@ export function PortfolioProvider({ children }) {
     setData((prev) => ({ ...prev, services }));
   }, []);
 
+  const setStats = useCallback((stats) => {
+    setData((prev) => ({ ...prev, stats }));
+  }, []);
+
+  const setTechStack = useCallback((techStack) => {
+    setData((prev) => ({ ...prev, techStack }));
+  }, []);
+
+  const setProcessSteps = useCallback((processSteps) => {
+    setData((prev) => ({ ...prev, processSteps }));
+  }, []);
+
   const setSkills = useCallback((skills) => {
     setData((prev) => ({ ...prev, skills }));
   }, []);
@@ -263,6 +305,9 @@ export function PortfolioProvider({ children }) {
         data,
         updateProfile,
         toggleSection,
+        setStats,
+        setTechStack,
+        setProcessSteps,
         setServices,
         setSkills,
         setProjects,

@@ -1,6 +1,5 @@
 import React from 'react';
 import { FileText, MapPin, Languages, Mail } from 'lucide-react';
-import { KPI_STATS } from '../../../data/portfolioData';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import SectionHeader from '../../common/SectionHeader';
 import ScrollReveal from '../../common/ScrollReveal';
@@ -8,7 +7,7 @@ import AnimatedCounter from '../../common/AnimatedCounter';
 
 export default function About({ onOpenResume }) {
   const { data } = usePortfolio();
-  const { profile, sections } = data;
+  const { profile, sections, stats } = data;
 
   return (
     <section id="about" className="py-14 sm:py-20">
@@ -29,7 +28,7 @@ export default function About({ onOpenResume }) {
 
           {/* 4 KPI Stat Cards with Animated Counters */}
           <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
-            {KPI_STATS.map((stat, idx) => (
+            {stats.map((stat, idx) => (
               <ScrollReveal key={stat.label} variant="scale" delay={idx * 70}>
                 <div className="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 space-y-1 h-full">
                   <p className="text-2xl sm:text-3xl font-extrabold text-gradient">

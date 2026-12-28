@@ -17,6 +17,11 @@ import {
   Code2,
   Briefcase,
   GraduationCap,
+  BarChart3,
+  Cpu,
+  ListChecks,
+  Pencil,
+  Check,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ICON_OPTIONS } from '../../utils/iconMap';
@@ -24,9 +29,12 @@ import { ICON_OPTIONS } from '../../utils/iconMap';
 const TABS = [
   { id: 'sections', label: 'Sections', icon: Layers },
   { id: 'profile', label: 'Profile', icon: User },
+  { id: 'stats', label: 'Highlights', icon: BarChart3 },
+  { id: 'tech', label: 'Tech Stack', icon: Cpu },
   { id: 'services', label: 'Services', icon: Sparkles },
   { id: 'skills', label: 'Skills', icon: Code2 },
   { id: 'projects', label: 'Projects', icon: Briefcase },
+  { id: 'process', label: 'Process', icon: ListChecks },
   { id: 'education', label: 'Education', icon: GraduationCap },
 ];
 
@@ -57,6 +65,9 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     data,
     updateProfile,
     toggleSection,
+    setStats,
+    setTechStack,
+    setProcessSteps,
     setServices,
     setSkills,
     setProjects,
@@ -68,8 +79,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
   const fileInputRef = useRef(null);
   const [activeTab, setActiveTab] = useState('sections');
+  const [editingItem, setEditingItem] = useState(null);
   const [newSkillDrafts, setNewSkillDrafts] = useState({});
   const [newRole, setNewRole] = useState('');
+  const [newSkillCategory, setNewSkillCategory] = useState({ title: '', subtitle: '' });
   const [newService, setNewService] = useState({
     title: '',
     tagline: '',
@@ -94,6 +107,13 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     status: 'Completed',
   });
 
+  const toggleEditing = (key) => {
+    setEditingItem((current) => (current === key ? null : key));
+  };
+
+  const confirmDelete = (label) =>
+    window.confirm(`Delete "${label}"? This action cannot be undone.`);
+
   const handleAddService = (e) => {
     e.preventDefault();
     if (!newService.title.trim()) return;
@@ -116,8 +136,14 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
   };
 
   const handleDeleteService = (svc) => {
+    if (!confirmDelete(svc.title)) return;
     setServices(data.services.filter((s) => s.id !== svc.id));
+    setEditingItem(null);
     onNotify?.('Service Removed', `Deleted ${svc.title}.`);
+  };
+
+  const updateService = (idx, patch) => {
+    setServices(data.services.map((service, i) => (i === idx ? { ...service, ...patch } : service)));
   };
 
   const handleAddProject = (e) => {
@@ -157,8 +183,14 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
   };
 
   const handleDeleteProject = (project) => {
+    if (!confirmDelete(project.title)) return;
     setProjects(data.projects.filter((p) => p.id !== project.id));
+    setEditingItem(null);
     onNotify?.('Project Removed', `Deleted ${project.title}.`);
+  };
+
+  const updateProject = (idx, patch) => {
+    setProjects(data.projects.map((project, i) => (i === idx ? { ...project, ...patch } : project)));
   };
 
   const handleSkillLevelChange = (catIdx, skillIdx, level) => {
@@ -191,13 +223,34 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
   const handleDeleteSkill = (catIdx, skillIdx) => {
     const skillName = data.skills[catIdx]?.skills[skillIdx]?.name;
+    if (!confirmDelete(skillName || 'this skill')) return;
     const updated = data.skills.map((cat, cI) =>
       cI !== catIdx
         ? cat
         : { ...cat, skills: cat.skills.filter((_, sI) => sI !== skillIdx) }
     );
     setSkills(updated);
+    setEditingItem(null);
     if (skillName) onNotify?.('Skill Removed', `Removed ${skillName}.`);
+  };
+
+  const handleAddSkillCategory = (e) => {
+    e.preventDefault();
+    const title = newSkillCategory.title.trim();
+    if (!title) return;
+    setSkills([
+      ...data.skills,
+      {
+        title,
+        subtitle: newSkillCategory.subtitle.trim(),
+        iconName: 'Code',
+        color: 'violet',
+        barColor: 'from-violet-500 to-indigo-400',
+        skills: [],
+      },
+    ]);
+    setNewSkillCategory({ title: '', subtitle: '' });
+    onNotify?.('Skill Group Added', title);
   };
 
   const handleAddRole = (e) => {
@@ -215,7 +268,9 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
       onNotify?.('Cannot Remove', 'Keep at least one role title.', 'error');
       return;
     }
+    if (!confirmDelete(data.profile.roles[idx])) return;
     updateProfile({ roles: nextRoles });
+    setEditingItem(null);
   };
 
   const handleAddEducation = (e) => {
@@ -234,6 +289,35 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     ]);
     setNewEdu({ period: '', degree: '', institution: '', status: 'Completed' });
     onNotify?.('Education Added', 'Updated qualifications.');
+  };
+
+  const updateEducation = (idx, key, value) => {
+    const updated = data.education.map((edu, i) => {
+      if (i !== idx) return edu;
+      if (key !== 'status') return { ...edu, [key]: value };
+      const isCompleted = /complete|graduat/i.test(value);
+      return {
+        ...edu,
+        status: value,
+        accent: isCompleted ? 'emerald' : 'violet',
+        statusStyle: isCompleted
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+          : 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+      };
+    });
+    setEducation(updated);
+  };
+
+  const updateStat = (idx, patch) => {
+    setStats(data.stats.map((stat, i) => (i === idx ? { ...stat, ...patch } : stat)));
+  };
+
+  const updateTech = (idx, patch) => {
+    setTechStack(data.techStack.map((tech, i) => (i === idx ? { ...tech, ...patch } : tech)));
+  };
+
+  const updateProcessStep = (idx, patch) => {
+    setProcessSteps(data.processSteps.map((step, i) => (i === idx ? { ...step, ...patch } : step)));
   };
 
   const handleImportFile = async (e) => {
@@ -336,7 +420,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           {activeTab === 'sections' && (
             <div className="space-y-3">
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Hide or show any section on your live portfolio without deleting code. Navigation links sync automatically.
+                Choose which portfolio sections appear to visitors. Content remains saved when a section is hidden.
               </p>
               {Object.entries(data.sections).map(([key, isVisible]) => (
                 <div
@@ -376,41 +460,46 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           {activeTab === 'profile' && (
             <div className="space-y-4">
               <div className="glass-card rounded-2xl p-5 space-y-3">
-                {PROFILE_FIELDS.map((field) => (
-                  <div key={field.key}>
-                    <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
-                      {field.label}
-                    </label>
-                    <input
-                      type="text"
-                      value={data.profile[field.key] || ''}
-                      onChange={(e) => updateProfile({ [field.key]: e.target.value })}
-                      className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-                    />
-                  </div>
-                ))}
-                <div>
-                  <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
-                    Hero Summary
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={data.profile.profileSummary || ''}
-                    onChange={(e) => updateProfile({ profileSummary: e.target.value })}
-                    className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none"
-                  />
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>Profile Details</p>
+                  <button type="button" onClick={() => toggleEditing('profile-main')} aria-label={editingItem === 'profile-main' ? 'Done editing profile' : 'Edit profile'} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl btn-secondary text-xs font-bold cursor-pointer">
+                    {editingItem === 'profile-main' ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                    {editingItem === 'profile-main' ? 'Done' : 'Edit'}
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>
-                    About Bio (Full Paragraph)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={data.profile.aboutLong || ''}
-                    onChange={(e) => updateProfile({ aboutLong: e.target.value })}
-                    className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none"
-                  />
-                </div>
+                {editingItem === 'profile-main' ? (
+                  <>
+                    {PROFILE_FIELDS.map((field) => (
+                      <div key={field.key}>
+                        <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>{field.label}</label>
+                        <input type="text" value={data.profile[field.key] || ''} onChange={(e) => updateProfile({ [field.key]: e.target.value })} className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                      </div>
+                    ))}
+                    <div>
+                      <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>Hero Summary</label>
+                      <textarea rows={3} value={data.profile.profileSummary || ''} onChange={(e) => updateProfile({ profileSummary: e.target.value })} className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none" />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>About Bio (Full Paragraph)</label>
+                      <textarea rows={3} value={data.profile.aboutLong || ''} onChange={(e) => updateProfile({ aboutLong: e.target.value })} className="surface-input w-full px-3.5 py-2.5 rounded-xl text-sm resize-none" />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {PROFILE_FIELDS.map((field) => (
+                      <div key={field.key} className="grid grid-cols-[minmax(120px,0.7fr)_1fr] gap-3 text-xs">
+                        <span style={{ color: 'var(--text-muted)' }}>{field.label}</span>
+                        <span className="break-all">{data.profile[field.key] || '—'}</span>
+                      </div>
+                    ))}
+                    <div className="border-t pt-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <p className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>Hero Summary</p>
+                      <p className="text-xs leading-relaxed">{data.profile.profileSummary}</p>
+                      <p className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>About Bio</p>
+                      <p className="text-xs leading-relaxed">{data.profile.aboutLong}</p>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="glass-card rounded-2xl p-5 space-y-3">
@@ -439,19 +528,103 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                       className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs font-mono"
                       style={{ background: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
                     >
-                      <span className="truncate">{role}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveRole(idx)}
-                        aria-label={`Remove role ${role}`}
-                        className="p-1 text-rose-400 hover:bg-rose-500/15 rounded-lg cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {editingItem === `role-${idx}` ? (
+                        <input
+                          autoFocus
+                          value={role}
+                          onChange={(e) => updateProfile({ roles: data.profile.roles.map((item, i) => i === idx ? e.target.value : item) })}
+                          aria-label="Role title"
+                          className="surface-input flex-1 px-2 py-1 rounded-lg"
+                        />
+                      ) : <span className="truncate">{role}</span>}
+                      <div className="flex gap-1">
+                        <button type="button" onClick={() => toggleEditing(`role-${idx}`)} aria-label={editingItem === `role-${idx}` ? 'Done editing role' : `Edit ${role}`} className="p-1 text-violet-300 hover:bg-violet-500/15 rounded-lg cursor-pointer">
+                          {editingItem === `role-${idx}` ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                        </button>
+                        <button type="button" onClick={() => handleRemoveRole(idx)} aria-label={`Remove role ${role}`} className="p-1 text-rose-400 hover:bg-rose-500/15 rounded-lg cursor-pointer">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'stats' && (
+            <div className="space-y-3">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Edit the highlight cards shown in the About section.
+              </p>
+              {data.stats.map((stat, idx) => (
+                <div key={`stat-${idx}`} className="glass-card rounded-2xl p-4 space-y-2">
+                  {editingItem === `stat-${idx}` ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input aria-label="Highlight value" value={stat.value} onChange={(e) => updateStat(idx, { value: e.target.value })} placeholder="Value" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                        <input aria-label="Highlight label" value={stat.label} onChange={(e) => updateStat(idx, { label: e.target.value })} placeholder="Label" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                      <input aria-label="Highlight details" value={stat.detail} onChange={(e) => updateStat(idx, { detail: e.target.value })} placeholder="Short detail" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                    </>
+                  ) : (
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold">{stat.value} · {stat.label}</p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{stat.detail}</p>
+                    </div>
+                  )}
+                  <div className="flex justify-end gap-1">
+                    <button type="button" onClick={() => toggleEditing(`stat-${idx}`)} aria-label={editingItem === `stat-${idx}` ? 'Done editing highlight' : 'Edit highlight'} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                      {editingItem === `stat-${idx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                    </button>
+                    <button type="button" onClick={() => { if (!confirmDelete(stat.label || 'this highlight')) return; setStats(data.stats.filter((_, i) => i !== idx)); setEditingItem(null); }} aria-label="Delete highlight" className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setStats([...data.stats, { value: '', label: '', detail: '' }])}
+                className="w-full py-2.5 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> Add Highlight
+              </button>
+            </div>
+          )}
+
+          {activeTab === 'tech' && (
+            <div className="space-y-3">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Edit the technology badges displayed below your introduction.
+              </p>
+              {data.techStack.map((tech, idx) => (
+                <div key={`tech-${idx}`} className="glass-card rounded-2xl p-4 space-y-2">
+                  {editingItem === `tech-${idx}` ? (
+                    <div className="flex gap-2">
+                      <input aria-label="Technology name" value={tech.label} onChange={(e) => updateTech(idx, { label: e.target.value })} placeholder="Technology" className="surface-input flex-1 px-3 py-2 rounded-xl text-xs" />
+                      <input aria-label="Technology badge text" value={tech.short} onChange={(e) => updateTech(idx, { short: e.target.value })} placeholder="Badge" className="surface-input w-20 px-3 py-2 rounded-xl text-xs" />
+                    </div>
+                  ) : (
+                    <p className="text-sm font-bold">{tech.label} <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>({tech.short})</span></p>
+                  )}
+                  <div className="flex justify-end gap-1">
+                    <button type="button" onClick={() => toggleEditing(`tech-${idx}`)} aria-label={editingItem === `tech-${idx}` ? 'Done editing technology' : `Edit ${tech.label}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                      {editingItem === `tech-${idx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                    </button>
+                    <button type="button" onClick={() => { if (!confirmDelete(tech.label || 'this technology')) return; setTechStack(data.techStack.filter((_, i) => i !== idx)); setEditingItem(null); }} aria-label={`Delete ${tech.label || 'technology'}`} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setTechStack([...data.techStack, { label: '', short: '', badge: '' }])}
+                className="w-full py-2.5 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> Add Technology
+              </button>
             </div>
           )}
 
@@ -515,22 +688,35 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
               </form>
 
               <div className="space-y-2.5">
-                {data.services.map((svc) => (
-                  <div key={svc.id} className="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold truncate">{svc.title}</p>
-                      <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>
-                        {svc.tagline}
-                      </p>
+                {data.services.map((svc, idx) => (
+                  <div key={svc.id} className="glass-card rounded-2xl p-4 space-y-2">
+                    {editingItem === `service-${svc.id}` ? (
+                      <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input value={svc.title} onChange={(e) => updateService(idx, { title: e.target.value })} aria-label="Service title" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                          <input value={svc.tagline} onChange={(e) => updateService(idx, { tagline: e.target.value })} aria-label="Service tagline" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                        </div>
+                        <textarea value={svc.description} onChange={(e) => updateService(idx, { description: e.target.value })} aria-label="Service description" rows={2} className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-y" />
+                        <input value={svc.deliverables.join(', ')} onChange={(e) => updateService(idx, { deliverables: e.target.value.split(',').map((item) => item.trim()).filter(Boolean) })} aria-label="Service deliverables, comma separated" placeholder="Deliverables, comma-separated" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                        <select value={svc.iconName} onChange={(e) => updateService(idx, { iconName: e.target.value })} aria-label="Service icon" className="surface-input w-full px-3 py-2 rounded-xl text-xs">
+                          {ICON_OPTIONS.map((name) => <option key={name} value={name}>{name}</option>)}
+                        </select>
+                      </>
+                    ) : (
+                      <div>
+                        <p className="text-sm font-bold">{svc.title}</p>
+                        <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>{svc.tagline}</p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{svc.description}</p>
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-1">
+                      <button type="button" onClick={() => toggleEditing(`service-${svc.id}`)} aria-label={editingItem === `service-${svc.id}` ? `Done editing ${svc.title}` : `Edit ${svc.title}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                        {editingItem === `service-${svc.id}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                      </button>
+                      <button type="button" onClick={() => handleDeleteService(svc)} aria-label={`Delete ${svc.title}`} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteService(svc)}
-                      aria-label={`Delete ${svc.title}`}
-                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 ))}
               </div>
@@ -541,36 +727,57 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           {activeTab === 'skills' && (
             <div className="space-y-4">
               {data.skills.map((cat, catIdx) => (
-                <div key={cat.title} className="glass-card rounded-2xl p-4 space-y-3">
-                  <div>
-                    <h3 className="text-sm font-bold">{cat.title}</h3>
-                    <p className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                      {cat.subtitle}
-                    </p>
+                <div key={`${cat.title}-${catIdx}`} className="glass-card rounded-2xl p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    {editingItem === `skill-group-${catIdx}` ? (
+                      <div className="flex-1 space-y-2">
+                        <input value={cat.title} onChange={(e) => setSkills(data.skills.map((item, i) => i === catIdx ? { ...item, title: e.target.value } : item))} aria-label="Skill group title" className="surface-input w-full px-3 py-2 rounded-xl text-xs font-bold" />
+                        <input value={cat.subtitle} onChange={(e) => setSkills(data.skills.map((item, i) => i === catIdx ? { ...item, subtitle: e.target.value } : item))} aria-label="Skill group subtitle" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                    ) : (
+                      <div>
+                        <h3 className="text-sm font-bold">{cat.title}</h3>
+                        <p className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>{cat.subtitle}</p>
+                      </div>
+                    )}
+                    <div className="flex gap-1">
+                      <button type="button" onClick={() => toggleEditing(`skill-group-${catIdx}`)} aria-label={editingItem === `skill-group-${catIdx}` ? 'Done editing skill group' : `Edit ${cat.title}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                        {editingItem === `skill-group-${catIdx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                      </button>
+                      <button type="button" onClick={() => { if (!confirmDelete(cat.title)) return; setSkills(data.skills.filter((_, i) => i !== catIdx)); setEditingItem(null); }} aria-label={`Delete ${cat.title} skill group`} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                   <div className="space-y-2.5">
                     {cat.skills.map((skill, skillIdx) => (
-                      <div key={`${skill.name}-${skillIdx}`} className="flex items-center gap-3">
-                        <span className="text-xs font-medium w-32 truncate">{skill.name}</span>
-                        <input
-                          type="range"
-                          min="10"
-                          max="100"
-                          value={skill.level}
-                          onChange={(e) => handleSkillLevelChange(catIdx, skillIdx, e.target.value)}
-                          className="flex-1 accent-violet-500"
-                        />
-                        <span className="text-xs font-mono font-bold w-9 text-right" style={{ color: 'var(--accent-soft)' }}>
-                          {skill.level}%
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSkill(catIdx, skillIdx)}
-                          className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 cursor-pointer"
-                          aria-label={`Delete ${skill.name}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                      <div key={`${skill.name}-${skillIdx}`} className="flex items-center justify-between gap-2">
+                        {editingItem === `skill-${catIdx}-${skillIdx}` ? (
+                          <>
+                            <input value={skill.name} onChange={(e) => {
+                              const updated = data.skills.map((item, i) => i !== catIdx ? item : {
+                                ...item,
+                                skills: item.skills.map((entry, j) => j === skillIdx ? { ...entry, name: e.target.value } : entry),
+                              });
+                              setSkills(updated);
+                            }} aria-label="Skill name" className="surface-input flex-1 text-xs font-medium px-2 py-1.5 rounded-lg" />
+                            <input type="range" min="0" max="100" value={skill.level} onChange={(e) => handleSkillLevelChange(catIdx, skillIdx, e.target.value)} aria-label="Skill level" className="flex-1 accent-violet-500" />
+                            <span className="text-xs font-mono font-bold w-9 text-right" style={{ color: 'var(--accent-soft)' }}>{skill.level}%</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-xs font-medium">{skill.name}</span>
+                            <span className="text-xs font-mono" style={{ color: 'var(--accent-soft)' }}>{skill.level}%</span>
+                          </>
+                        )}
+                        <div className="flex gap-1">
+                          <button type="button" onClick={() => toggleEditing(`skill-${catIdx}-${skillIdx}`)} aria-label={editingItem === `skill-${catIdx}-${skillIdx}` ? 'Done editing skill' : `Edit ${skill.name}`} className="p-1.5 rounded-lg text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                            {editingItem === `skill-${catIdx}-${skillIdx}` ? <Check className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+                          </button>
+                          <button type="button" onClick={() => handleDeleteSkill(catIdx, skillIdx)} className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 cursor-pointer" aria-label={`Delete ${skill.name}`}>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -598,6 +805,25 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                   </form>
                 </div>
               ))}
+              <form onSubmit={handleAddSkillCategory} className="glass-card rounded-2xl p-4 space-y-2">
+                <p className="text-xs font-bold" style={{ color: 'var(--accent-soft)' }}>Add Skill Group</p>
+                <input
+                  required
+                  value={newSkillCategory.title}
+                  onChange={(e) => setNewSkillCategory({ ...newSkillCategory, title: e.target.value })}
+                  placeholder="Group title"
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+                <input
+                  value={newSkillCategory.subtitle}
+                  onChange={(e) => setNewSkillCategory({ ...newSkillCategory, subtitle: e.target.value })}
+                  placeholder="Subtitle"
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+                <button type="submit" className="w-full py-2 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1">
+                  <Plus className="w-3.5 h-3.5" /> Add Group
+                </button>
+              </form>
             </div>
           )}
 
@@ -686,25 +912,91 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
               </form>
 
               <div className="space-y-2.5">
-                {data.projects.map((p) => (
-                  <div key={p.id} className="glass-card rounded-2xl p-4 flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold truncate">{p.title}</p>
-                      <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>
-                        {p.subtitle}
-                      </p>
+                {data.projects.map((p, idx) => (
+                  <div key={p.id} className="glass-card rounded-2xl p-4 space-y-2">
+                    {editingItem === `project-${p.id}` ? (
+                      <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input value={p.title} onChange={(e) => updateProject(idx, { title: e.target.value })} aria-label="Project title" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                          <input value={p.navLabel} onChange={(e) => updateProject(idx, { navLabel: e.target.value })} aria-label="Project navigation label" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <input value={p.subtitle} onChange={(e) => updateProject(idx, { subtitle: e.target.value })} aria-label="Project subtitle" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                          <select value={p.category[0] || 'react'} onChange={(e) => updateProject(idx, { category: [e.target.value] })} aria-label="Project category" className="surface-input px-3 py-2 rounded-xl text-xs">
+                            <option value="react">React.js</option>
+                            <option value="fullstack">Full-Stack / Django</option>
+                            <option value="utility">Interactive Demo</option>
+                          </select>
+                          <select value={p.hasDemo || ''} onChange={(e) => updateProject(idx, { hasDemo: e.target.value })} aria-label="Project demo" className="surface-input px-3 py-2 rounded-xl text-xs">
+                            <option value="">No demo</option>
+                            <option value="budget">Budget tracker demo</option>
+                            <option value="game">Game demo</option>
+                          </select>
+                        </div>
+                        <textarea value={p.description} onChange={(e) => updateProject(idx, { description: e.target.value })} aria-label="Project description" rows={2} className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-y" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input value={p.tech.join(', ')} onChange={(e) => updateProject(idx, { tech: e.target.value.split(',').map((item) => item.trim()).filter(Boolean) })} aria-label="Project technologies, comma separated" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                          <input type="url" value={p.repoUrl} onChange={(e) => updateProject(idx, { repoUrl: e.target.value })} aria-label="Project repository URL" placeholder="Repository URL" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                        </div>
+                        <select value={p.iconName} onChange={(e) => updateProject(idx, { iconName: e.target.value })} aria-label="Project icon" className="surface-input w-full px-3 py-2 rounded-xl text-xs">
+                          {ICON_OPTIONS.map((name) => <option key={name} value={name}>{name}</option>)}
+                        </select>
+                      </>
+                    ) : (
+                      <div>
+                        <p className="text-sm font-bold">{p.title}</p>
+                        <p className="text-[11px] font-mono" style={{ color: 'var(--accent-soft)' }}>{p.subtitle}</p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{p.description}</p>
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-1">
+                      <button type="button" onClick={() => toggleEditing(`project-${p.id}`)} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer" aria-label={editingItem === `project-${p.id}` ? `Done editing ${p.title}` : `Edit ${p.title}`}>
+                        {editingItem === `project-${p.id}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                      </button>
+                      <button type="button" onClick={() => handleDeleteProject(p)} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer" aria-label={`Delete ${p.title}`}>
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteProject(p)}
-                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
-                      aria-label={`Delete ${p.title}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {activeTab === 'process' && (
+            <div className="space-y-3">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Edit the three steps shown under your services, or add and remove steps.
+              </p>
+              {data.processSteps.map((step, idx) => (
+                <div key={`step-${idx}`} className="glass-card rounded-2xl p-4 space-y-2">
+                  {editingItem === `process-${idx}` ? (
+                    <>
+                      <div className="grid grid-cols-[90px_1fr] gap-2">
+                        <input value={step.step} onChange={(e) => updateProcessStep(idx, { step: e.target.value })} aria-label="Step number" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                        <input value={step.title} onChange={(e) => updateProcessStep(idx, { title: e.target.value })} aria-label="Step title" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                      </div>
+                      <textarea value={step.description} onChange={(e) => updateProcessStep(idx, { description: e.target.value })} aria-label="Step description" rows={2} className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-y" />
+                    </>
+                  ) : (
+                    <div>
+                      <p className="text-sm font-bold">{step.step}. {step.title}</p>
+                      <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{step.description}</p>
+                    </div>
+                  )}
+                  <div className="flex justify-end gap-1">
+                    <button type="button" onClick={() => toggleEditing(`process-${idx}`)} aria-label={editingItem === `process-${idx}` ? 'Done editing step' : `Edit ${step.title}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                      {editingItem === `process-${idx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                    </button>
+                    <button type="button" onClick={() => { if (!confirmDelete(step.title || 'this process step')) return; setProcessSteps(data.processSteps.filter((_, i) => i !== idx)); setEditingItem(null); }} aria-label="Delete process step" className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+              <button type="button" onClick={() => setProcessSteps([...data.processSteps, { step: String(data.processSteps.length + 1).padStart(2, '0'), title: '', description: '' }])} className="w-full py-2.5 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <Plus className="w-4 h-4" /> Add Process Step
+              </button>
             </div>
           )}
 
@@ -757,24 +1049,35 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
               <div className="space-y-2.5">
                 {data.education.map((edu, idx) => (
-                  <div key={`${edu.degree}-${idx}`} className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold truncate">{edu.degree}</p>
-                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {edu.institution} · {edu.period}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
+                  <div key={`${edu.degree}-${idx}`} className="glass-card rounded-2xl p-4 space-y-2">
+                    {editingItem === `education-${idx}` ? (
+                      <>
+                        <input value={edu.degree} onChange={(e) => updateEducation(idx, 'degree', e.target.value)} aria-label="Education degree" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                        <input value={edu.institution} onChange={(e) => updateEducation(idx, 'institution', e.target.value)} aria-label="Education institution" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                        <div className="flex gap-2">
+                          <input value={edu.period} onChange={(e) => updateEducation(idx, 'period', e.target.value)} aria-label="Education period" className="surface-input flex-1 px-3 py-2 rounded-xl text-xs" />
+                          <input value={edu.status} onChange={(e) => updateEducation(idx, 'status', e.target.value)} aria-label="Education status" className="surface-input flex-1 px-3 py-2 rounded-xl text-xs" />
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <p className="text-sm font-bold">{edu.degree}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{edu.institution} · {edu.period} · {edu.status}</p>
+                      </div>
+                    )}
+                    <div className="flex justify-end gap-1">
+                      <button type="button" onClick={() => toggleEditing(`education-${idx}`)} aria-label={editingItem === `education-${idx}` ? 'Done editing education' : `Edit ${edu.degree}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                        {editingItem === `education-${idx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                      </button>
+                      <button type="button" onClick={() => {
+                        if (!confirmDelete(edu.degree)) return;
                         setEducation(data.education.filter((_, i) => i !== idx));
+                        setEditingItem(null);
                         onNotify?.('Education Removed', edu.degree);
-                      }}
-                      className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 shrink-0 cursor-pointer"
-                      aria-label={`Delete ${edu.degree}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      }} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer" aria-label={`Delete ${edu.degree}`}>
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
