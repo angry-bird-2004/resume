@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/jpeg" href="./src/assets/saif-favicon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>resume</title>
+    <meta
+      name="description"
+      content="Saif Ur Rehman — React.js & Full-Stack Django Developer in Lahore, Pakistan. Modern responsive web apps, UI engineering, live demos, services, and instant project quotes."
+    />
+    <meta name="theme-color" content="#090814" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('saif_portfolio_theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>Saif Ur Rehman — React &amp; Full-Stack Developer</title>
   </head>
   <body>
     <div id="root"></div>
