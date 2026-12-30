@@ -10,6 +10,7 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
   const [formEmail, setFormEmail] = useState('');
   const [formSubject, setFormSubject] = useState('');
   const [formMsg, setFormMsg] = useState('');
+  const [gmailFallback, setGmailFallback] = useState('');
 
   useEffect(() => {
     if (inquiryDraft?.subject || inquiryDraft?.message) {
@@ -23,9 +24,12 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const subject = formSubject.trim() || 'Portfolio Inquiry';
-    const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      buildBody()
-    )}`;
+    const body = buildBody();
+    const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      profile.email
+    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setGmailFallback(gmailUrl);
     window.location.href = mailto;
     onNotify?.('Opening Email Client', `Prepared message to ${profile.email}`);
   };
@@ -51,6 +55,7 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
     setFormEmail('');
     setFormSubject('');
     setFormMsg('');
+    setGmailFallback('');
     onClearDraft?.();
   };
 
@@ -166,6 +171,22 @@ export default function ContactForm({ inquiryDraft, onClearDraft, onNotify }) {
               <MessageSquare className="w-4 h-4" /> Send via WhatsApp
             </button>
           </div>
+
+          {gmailFallback && (
+            <p role="status" className="text-xs leading-relaxed pt-1" style={{ color: 'var(--text-muted)' }}>
+              Email app should open now. If nothing opened,{' '}
+              <a
+                href={gmailFallback}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline hover:text-violet-400"
+                style={{ color: 'var(--accent-soft)' }}
+              >
+                write it in Gmail ↗
+              </a>
+              .
+            </p>
+          )}
         </form>
       </div>
     </div>

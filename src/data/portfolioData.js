@@ -16,6 +16,8 @@ export const PERSONAL_INFO = {
   linkedinUrl: 'https://www.linkedin.com/in/saif-ur-rehman2004',
   linkedinHandle: 'saif-ur-rehman2004',
   languages: 'Urdu (Native) | English (Professional)',
+  photoUrl: '',
+  resumeUrl: '',
   profileSummary:
     'I build fast, accessible, and visually polished web applications with React.js, Tailwind CSS, JavaScript (ES6+), and Django backend integration—turning business ideas into responsive, production-ready products.',
   aboutLong:
@@ -124,8 +126,8 @@ export const SKILL_CATEGORIES = [
     title: 'Frontend Core',
     subtitle: 'React & Modern JS',
     iconName: 'Code',
-    color: 'violet',
-    barColor: 'from-violet-500 to-indigo-400',
+    color: 'crimson',
+    barColor: 'from-red-800 to-rose-400',
     skills: [
       { name: 'React.js', level: 90 },
       { name: 'JavaScript (ES6+)', level: 88 },
@@ -136,8 +138,8 @@ export const SKILL_CATEGORIES = [
     title: 'Styling & UI',
     subtitle: 'Modern Frameworks',
     iconName: 'Palette',
-    color: 'sky',
-    barColor: 'from-indigo-500 to-sky-400',
+    color: 'rose',
+    barColor: 'from-rose-700 to-amber-300',
     skills: [
       { name: 'Tailwind CSS', level: 92 },
       { name: 'Bootstrap', level: 85 },
@@ -148,8 +150,8 @@ export const SKILL_CATEGORIES = [
     title: 'Backend & APIs',
     subtitle: 'Django & REST',
     iconName: 'Server',
-    color: 'violet',
-    barColor: 'from-purple-500 to-indigo-400',
+    color: 'crimson',
+    barColor: 'from-red-700 to-rose-500',
     skills: [
       { name: 'Django Framework', level: 78 },
       { name: 'REST APIs', level: 85 },
@@ -182,7 +184,7 @@ export const PROJECTS = [
     tech: ['React.js', 'Tailwind CSS', 'LocalStorage'],
     iconName: 'Layout',
     hasDemo: 'budget',
-    previewTheme: 'from-violet-600/35 via-indigo-900/70 to-[#0f0e21]',
+    previewTheme: 'from-red-800/45 via-[#2a090e] to-[#0e0b0b]',
     repoUrl: '',
   },
   {
@@ -196,7 +198,7 @@ export const PROJECTS = [
     tech: ['Django', 'Python', 'Bootstrap 5', 'REST API'],
     iconName: 'GraduationCap',
     hasDemo: '',
-    previewTheme: 'from-sky-500/30 via-blue-950/75 to-[#0f0e21]',
+    previewTheme: 'from-rose-900/40 via-[#1f0b0e] to-[#0e0b0b]',
     repoUrl: '',
   },
   {
@@ -210,7 +212,7 @@ export const PROJECTS = [
     tech: ['Python', 'Django', 'OpenCV', 'WebSockets'],
     iconName: 'Shield',
     hasDemo: '',
-    previewTheme: 'from-emerald-500/25 via-slate-900/80 to-[#0f0e21]',
+    previewTheme: 'from-emerald-800/30 via-[#121614] to-[#0e0b0b]',
     repoUrl: '',
   },
   {
@@ -224,7 +226,7 @@ export const PROJECTS = [
     tech: ['React.js', 'Tailwind CSS', 'State Logic'],
     iconName: 'Zap',
     hasDemo: 'game',
-    previewTheme: 'from-fuchsia-500/30 via-purple-950/75 to-[#0f0e21]',
+    previewTheme: 'from-amber-700/30 via-[#240b0e] to-[#0e0b0b]',
     repoUrl: '',
   },
 ];
@@ -247,3 +249,38 @@ export const EDUCATION = [
     statusStyle: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
   },
 ];
+
+export const CERTIFICATES = [
+  {
+    id: 'cert-react',
+    type: 'Course',
+    year: '2025',
+    issuer: 'Self-Paced / Online',
+    title: 'React.js & Modern Frontend Development',
+    description:
+      'Hands-on training covering component architecture, hooks, client-side routing, state persistence, and responsive UI systems.',
+    tags: ['React.js', 'Hooks', 'Tailwind CSS'],
+  },
+  {
+    id: 'cert-django',
+    type: 'Course',
+    year: '2024',
+    issuer: 'Online Certification',
+    title: 'Python & Django REST Web Development',
+    description:
+      'Building full-stack web portals, RESTful APIs, relational data models, and role-based authentication workflows.',
+    tags: ['Python', 'Django', 'REST API'],
+  },
+  {
+    id: 'cert-js',
+    type: 'Workshop',
+    year: '2024',
+    issuer: 'Riphah International College',
+    title: 'JavaScript (ES6+) & Responsive Web Design',
+    description:
+      'Modern ES6+ JavaScript fundamentals, asynchronous API handling, semantic HTML5, CSS Grid/Flexbox, and mobile-first layouts.',
+    tags: ['JavaScript', 'HTML5', 'CSS3'],
+  },
+];
+
+export const MOTTO_QUOTE = 'Build it well. Ship it. Keep learning.';

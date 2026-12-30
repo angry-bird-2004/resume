@@ -59,7 +59,8 @@ export default function CommandPalette({
       sections.skills && { id: 'nav-skills', group: 'Navigate', label: 'Go to Skills', icon: Code2, run: jump('skills') },
       sections.projects && { id: 'nav-projects', group: 'Navigate', label: 'Go to Projects', icon: FolderGit2, run: jump('projects') },
       sections.estimator && { id: 'nav-estimator', group: 'Navigate', label: 'Open Cost Estimator', icon: Calculator, run: jump('estimator') },
-      sections.education && { id: 'nav-education', group: 'Navigate', label: 'Go to Education', icon: GraduationCap, run: jump('education') },
+      sections.education && { id: 'nav-education', group: 'Navigate', label: 'Go to Journey & Education', icon: GraduationCap, run: jump('education') },
+      sections.certificates && { id: 'nav-certificates', group: 'Navigate', label: 'Open Certificates Book', icon: Sparkles, run: jump('certificates') },
       sections.contact && { id: 'nav-contact', group: 'Navigate', label: 'Go to Contact', icon: Mail, run: jump('contact') },
       {
         id: 'act-resume',

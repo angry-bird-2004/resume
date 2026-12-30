@@ -12,62 +12,45 @@ export default function Footer({ onOpenAdmin }) {
 
   return (
     <footer
-      className="mt-12 border-t pt-10 pb-24 md:pb-10 no-print"
+      className="relative mt-10 sm:mt-14 border-t pt-8 sm:pt-10 pb-20 md:pb-10 no-print overflow-x-clip"
       style={{
         background: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
       }}
     >
-      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* Subtle top accent hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] opacity-60"
+        style={{
+          background: 'linear-gradient(90deg, transparent, var(--accent-soft), transparent)',
+        }}
+      />
+
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
           {/* Brand */}
-          <div className="text-center md:text-left space-y-1">
-            <div className="font-extrabold text-lg tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          <div className="text-center md:text-left space-y-1 min-w-0">
+            <div
+              className="font-extrabold text-lg tracking-tight"
+              style={{ color: 'var(--text-primary)' }}
+            >
               {profile.brandMark || 'Saif'}
               <span className="text-gradient">.</span>
             </div>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[11px] sm:text-xs break-words" style={{ color: 'var(--text-muted)' }}>
               {profile.cardRole} · {profile.location}
             </p>
           </div>
 
-          {/* Quick Links */}
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-            {sections.hero && (
-              <button type="button" onClick={() => jumpTo('home')} className="hover:text-violet-400 cursor-pointer">
-                Home
-              </button>
-            )}
-            {sections.about && (
-              <button type="button" onClick={() => jumpTo('about')} className="hover:text-violet-400 cursor-pointer">
-                About
-              </button>
-            )}
-            {sections.services && (
-              <button type="button" onClick={() => jumpTo('services')} className="hover:text-violet-400 cursor-pointer">
-                Services
-              </button>
-            )}
-            {sections.projects && (
-              <button type="button" onClick={() => jumpTo('projects')} className="hover:text-violet-400 cursor-pointer">
-                Projects
-              </button>
-            )}
-            {sections.contact && (
-              <button type="button" onClick={() => jumpTo('contact')} className="hover:text-violet-400 cursor-pointer">
-                Contact
-              </button>
-            )}
-          </div>
-
           {/* Social Icons */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <a
               href={profile.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center"
+              className="btn-secondary w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:text-violet-400 shrink-0"
             >
               <Github className="w-4 h-4" />
             </a>
@@ -76,7 +59,7 @@ export default function Footer({ onOpenAdmin }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center"
+              className="btn-secondary w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:text-violet-400 shrink-0"
             >
               <Linkedin className="w-4 h-4" />
             </a>
@@ -85,37 +68,20 @@ export default function Footer({ onOpenAdmin }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
-              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center"
+              className="btn-secondary w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:text-emerald-400 shrink-0"
             >
               <MessageSquare className="w-4 h-4" />
             </a>
             <a
               href={`mailto:${profile.email}`}
               aria-label="Email"
-              className="btn-secondary w-9 h-9 rounded-xl flex items-center justify-center"
+              className="btn-secondary w-10 h-10 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center hover:text-violet-400 shrink-0"
             >
               <Mail className="w-4 h-4" />
             </a>
           </div>
         </div>
-
-        <div
-          className="pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
-          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-        >
-          <p>
-            © {new Date().getFullYear()} {profile.displayName || profile.name}. Crafted with React &amp; Tailwind CSS.
-          </p>
-          {onOpenAdmin && (
-            <button
-              type="button"
-              onClick={onOpenAdmin}
-              className="inline-flex items-center gap-1.5 hover:text-violet-400 transition-colors cursor-pointer font-mono"
-            >
-              <Lock className="w-3 h-3" /> Admin CMS
-            </button>
-          )}
-        </div>
+    
       </div>
     </footer>
   );
