@@ -18,30 +18,63 @@ const rankPeriod = (item) => {
   return extractYears(item?.period);
 };
 
+const getItemKey = (item, idx) =>
+  item?.id ?? `${item?.degree || 'edu'}-${item?.period || ''}-${idx}`;
+
 export default function Education() {
   const { data } = usePortfolio();
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [selectedKey, setSelectedKey] = useState(null);
 
-  const education = useMemo(() => {
+  const taggedEducation = useMemo(() => {
     const raw = data?.education || [];
-    return [...raw].sort((a, b) => {
-      const [aStart, aEnd] = rankPeriod(a);
-      const [bStart, bEnd] = rankPeriod(b);
-      if (bStart !== aStart) return bStart - aStart;
-      return bEnd - aEnd;
-    });
+    return raw.map((item, idx) => ({
+      item,
+      key: getItemKey(item, idx),
+      order: idx,
+    }));
   }, [data?.education]);
 
+  // Mobile: Descending (newest first)
+  const mobileEducation = useMemo(
+    () =>
+      [...taggedEducation].sort((a, b) => {
+        const [aStart, aEnd] = rankPeriod(a.item);
+        const [bStart, bEnd] = rankPeriod(b.item);
+        if (bStart !== aStart) return bStart - aStart;
+        if (bEnd !== aEnd) return bEnd - aEnd;
+        return a.order - b.order;
+      }),
+    [taggedEducation]
+  );
+
+  // Desktop / Laptop: Ascending (oldest first left -> right)
+  const desktopEducation = useMemo(
+    () =>
+      [...taggedEducation].sort((a, b) => {
+        const [aStart, aEnd] = rankPeriod(a.item);
+        const [bStart, bEnd] = rankPeriod(b.item);
+        if (aStart !== bStart) return aStart - bStart;
+        if (aEnd !== bEnd) return aEnd - bEnd;
+        return a.order - b.order;
+      }),
+    [taggedEducation]
+  );
+
   useEffect(() => {
-    if (education.length > 0 && selectedIdx >= education.length) {
-      setSelectedIdx(0);
+    if (taggedEducation.length === 0) return;
+    const exists = taggedEducation.some((entry) => entry.key === selectedKey);
+    if (!exists) {
+      setSelectedKey(desktopEducation[0]?.key ?? taggedEducation[0].key);
     }
-  }, [education.length, selectedIdx]);
+  }, [taggedEducation, desktopEducation, selectedKey]);
 
-  if (education.length === 0) return null;
+  if (taggedEducation.length === 0) return null;
 
-  const safeIdx = Math.min(selectedIdx, education.length - 1);
-  const active = education[safeIdx];
+  const activeEntry =
+    taggedEducation.find((entry) => entry.key === selectedKey) ||
+    desktopEducation[0] ||
+    taggedEducation[0];
+  const active = activeEntry.item;
 
   return (
     <section id="education" className="py-10 sm:py-20 scroll-mt-16 sm:scroll-mt-20 overflow-x-clip">
@@ -53,7 +86,7 @@ export default function Education() {
         />
 
         <ScrollReveal variant="fade-up" delay={60}>
-          {/* Desktop/Tablet S-Curve */}
+          {/* Desktop/Tablet S-Curve (Ascending: oldest -> newest) */}
           <div className="hidden sm:block relative overflow-x-auto no-scrollbar pb-2">
             <div className="relative h-44 min-w-[640px]">
               <svg
@@ -79,15 +112,15 @@ export default function Education() {
               </svg>
 
               <div className="relative h-full flex items-center justify-around px-4 lg:px-6">
-                {education.map((item, idx) => {
-                  const isCurrent = idx === safeIdx;
+                {desktopEducation.map(({ item, key }, idx) => {
+                  const isCurrent = key === activeEntry.key;
                   const topClass = idx % 2 === 0 ? 'translate-y-[-1.6rem]' : 'translate-y-[2.1rem]';
                   return (
                     <button
-                      key={`wave-node-${item.degree}-${idx}`}
+                      key={`wave-node-${key}`}
                       type="button"
                       aria-pressed={isCurrent}
-                      onClick={() => setSelectedIdx(idx)}
+                      onClick={() => setSelectedKey(key)}
                       className={`group flex flex-col items-center gap-1.5 w-36 lg:w-44 min-w-0 text-center transition-all cursor-pointer ${topClass}`}
                     >
                       <span
@@ -124,28 +157,28 @@ export default function Education() {
             </div>
           </div>
 
-          {/* Mobile Vertical Timeline Rail + Stacked Cards (Descending) */}
-          <div className="relative sm:hidden pl-6 space-y-3.5">
+          {/* Mobile Vertical Timeline Rail + Stacked Cards (Descending: newest -> oldest) */}
+          <div className="relative sm:hidden pl-6 space-y-3.5 pb-20">
             <div
               aria-hidden="true"
-              className="absolute left-[9px] top-3 bottom-3 w-[2px] rounded-full"
+              className="absolute left-[9px] top-3 bottom-24 w-[2px] rounded-full"
               style={{
                 background:
                   'linear-gradient(180deg, rgba(224,33,58,0.9) 0%, rgba(167,139,250,0.55) 60%, rgba(151,14,32,0.35) 100%)',
               }}
             />
 
-            {education.map((item, idx) => {
-              const isCurrent = idx === safeIdx;
+            {mobileEducation.map(({ item, key }) => {
+              const isCurrent = key === activeEntry.key;
               const isCompleted = /completed/i.test(item.status || '');
               const ringColor = isCurrent ? '#e0213a' : isCompleted ? '#10b981' : '#8b5cf6';
 
               return (
                 <button
-                  key={`mob-card-${item.degree}-${idx}`}
+                  key={`mob-card-${key}`}
                   type="button"
                   aria-pressed={isCurrent}
-                  onClick={() => setSelectedIdx(idx)}
+                  onClick={() => setSelectedKey(key)}
                   className="relative w-full text-left glass-card rounded-2xl p-4 border transition-all duration-200 cursor-pointer active:scale-[0.99] min-w-0"
                   style={{
                     borderColor: isCurrent ? 'var(--border-accent)' : 'var(--border-subtle)',
@@ -210,7 +243,7 @@ export default function Education() {
           {/* Desktop/Tablet Active Milestone Card */}
           {active && (
             <div
-              key={`mile-${safeIdx}`}
+              key={`mile-${activeEntry.key}`}
               aria-live="polite"
               className="hidden sm:block glass-card rounded-3xl p-8 mt-6 animate-fadeIn border space-y-3 min-w-0"
               style={{ borderColor: 'var(--border-accent)' }}
