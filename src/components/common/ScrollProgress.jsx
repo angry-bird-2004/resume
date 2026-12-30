@@ -40,8 +40,8 @@ export default function ScrollProgress() {
         className="h-full transition-[width] duration-100 ease-out"
         style={{
           width: `${progress}%`,
-          background: 'linear-gradient(90deg, #7c3aed 0%, #6366f1 50%, #38bdf8 100%)',
-          boxShadow: '0 0 12px rgba(124, 58, 237, 0.7)',
+          background: 'linear-gradient(90deg, #970e20 0%, #d8182f 55%, #e6c07a 100%)',
+          boxShadow: '0 0 12px rgba(216, 24, 47, 0.75)',
         }}
       />
     </div>

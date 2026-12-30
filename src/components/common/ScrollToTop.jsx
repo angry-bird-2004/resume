@@ -67,8 +67,8 @@ export default function ScrollToTop() {
         />
         <defs>
           <linearGradient id="scrollRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#7c3aed" />
-            <stop offset="100%" stopColor="#38bdf8" />
+            <stop offset="0%" stopColor="#970e20" />
+            <stop offset="100%" stopColor="#ff5262" />
           </linearGradient>
         </defs>
       </svg>

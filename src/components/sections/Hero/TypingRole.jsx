@@ -30,12 +30,12 @@ export default function TypingRole({ roles = [] }) {
 
   return (
     <div
-      className="text-base sm:text-xl font-semibold flex items-center justify-center lg:justify-start min-h-[30px]"
+      className="text-sm min-[380px]:text-base sm:text-xl font-semibold flex items-center justify-center lg:justify-start min-h-[28px] min-w-0 break-words"
       style={{ color: 'var(--text-secondary)' }}
     >
-      <span>{current.substring(0, charIndex)}</span>
+      <span className="break-words">{current.substring(0, charIndex)}</span>
       <span
-        className="inline-block w-0.5 h-5 sm:h-6 ml-1 rounded-full bg-violet-400 animate-pulse"
+        className="inline-block w-0.5 h-4 sm:h-6 ml-1 rounded-full bg-violet-400 animate-pulse shrink-0"
         aria-hidden="true"
       />
     </div>

@@ -1,11 +1,14 @@
 import React from 'react';
-import { FileText, Copy, Printer, Mail } from 'lucide-react';
+import { FileText, Copy, Printer, Download, ExternalLink } from 'lucide-react';
+import defaultResumePdf from '../../assets/saif_Resume.pdf';
 import { usePortfolio } from '../../context/PortfolioContext';
 import ModalWrapper from './ModalWrapper';
 
 export default function ResumeModal({ onClose, onCopy }) {
   const { data } = usePortfolio();
-  const { profile, education, skills, projects, services } = data;
+  const { profile, education, certificates = [], skills, projects, services } = data;
+  const resumeHref = profile.resumeUrl?.trim() || defaultResumePdf;
+  const resumeFilename = `${(profile.displayName || profile.name || 'Resume').replace(/\s+/g, '_')}_Resume.pdf`;
 
   return (
     <ModalWrapper onClose={onClose} maxWidth="max-w-2xl">
@@ -103,6 +106,26 @@ export default function ResumeModal({ onClose, onCopy }) {
           ))}
         </div>
 
+        {certificates.length > 0 && (
+          <div
+            className="p-4 rounded-2xl border space-y-1.5"
+            style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+          >
+            <p className="font-bold uppercase tracking-wider text-[11px]" style={{ color: 'var(--accent-soft)' }}>
+              Certifications
+            </p>
+            <div className="space-y-1" style={{ color: 'var(--text-secondary)' }}>
+              {certificates.map((cert, idx) => (
+                <p key={cert.id || idx} className="leading-snug">
+                  <strong style={{ color: 'var(--accent-soft)' }}>{cert.year}</strong> —{' '}
+                  <strong style={{ color: 'var(--text-primary)' }}>{cert.title}</strong>
+                  {cert.issuer ? `, ${cert.issuer}` : ''}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div
           className="p-4 rounded-2xl border space-y-1"
           style={{ background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
@@ -115,27 +138,36 @@ export default function ResumeModal({ onClose, onCopy }) {
         </div>
       </div>
 
-      <div className="no-print flex flex-col sm:flex-row gap-2.5 pt-1">
+      <div className="no-print flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+        <a
+          href={resumeHref}
+          download={resumeFilename}
+          className="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5"
+        >
+          <Download className="w-3.5 h-3.5" /> Download PDF
+        </a>
+        <a
+          href={resumeHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5"
+        >
+          <ExternalLink className="w-3.5 h-3.5" /> Open PDF
+        </a>
         <button
           type="button"
           onClick={() => onCopy?.(profile.email, 'Resume Contact Email')}
-          className="flex-1 py-2.5 px-4 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          className="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Copy className="w-3.5 h-3.5" /> Copy Email
         </button>
         <button
           type="button"
           onClick={() => window.print()}
-          className="flex-1 py-2.5 px-4 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          className="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl btn-secondary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
-          <Printer className="w-3.5 h-3.5" /> Print / Save PDF
+          <Printer className="w-3.5 h-3.5" /> Print Summary
         </button>
-        <a
-          href={`mailto:${profile.email}?subject=Requesting%20PDF%20Resume`}
-          className="flex-1 py-2.5 px-4 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5"
-        >
-          <Mail className="w-3.5 h-3.5" /> Request PDF
-        </a>
       </div>
     </ModalWrapper>
   );

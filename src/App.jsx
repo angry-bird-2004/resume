@@ -4,6 +4,9 @@ import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import Toast from './components/common/Toast';
 import ScrollProgress from './components/common/ScrollProgress';
 import ScrollToTop from './components/common/ScrollToTop';
+import SectionDots from './components/common/SectionDots';
+import QuickAskWidget from './components/common/QuickAskWidget';
+import ClosingBanner from './components/common/ClosingBanner';
 import CommandPalette from './components/common/CommandPalette';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -15,6 +18,7 @@ import Skills from './components/sections/Skills/Skills';
 import Projects from './components/sections/Projects/Projects';
 import CostEstimator from './components/sections/Estimator/CostEstimator';
 import Education from './components/sections/Education/Education';
+import Certificates from './components/sections/Certificates/Certificates';
 import Contact from './components/sections/Contact/Contact';
 import BudgetDemoModal from './components/modals/BudgetDemoModal';
 import GameDemoModal from './components/modals/GameDemoModal';
@@ -31,6 +35,7 @@ const SECTION_ORDER = [
   { key: 'projects', id: 'projects' },
   { key: 'estimator', id: 'estimator' },
   { key: 'education', id: 'education' },
+  { key: 'certificates', id: 'certificates' },
   { key: 'contact', id: 'contact' },
 ];
 
@@ -282,6 +287,7 @@ function PortfolioContent() {
   return (
     <div className="bg-mesh min-h-dvh flex flex-col justify-between overflow-x-clip">
       <ScrollProgress />
+      <SectionDots activeSection={activeSection} />
       <Toast toast={toast} onDismiss={dismissToast} />
       <Header
         activeSection={activeSection}
@@ -312,7 +318,7 @@ function PortfolioContent() {
           </div>
         )}
 
-        {data.sections.hero && <Hero onCopy={copyToClipboard} />}
+        {data.sections.hero && <Hero onOpenResume={() => setActiveModal('resume')} />}
         {data.sections.about && <About onOpenResume={() => setActiveModal('resume')} />}
         {data.sections.services && <Services onRequestService={handleRequestService} />}
         {data.sections.skills && <Skills />}
@@ -329,6 +335,7 @@ function PortfolioContent() {
           <CostEstimator onAttachQuote={handleAttachQuote} onNotify={showToast} />
         )}
         {data.sections.education && <Education />}
+        {data.sections.certificates && <Certificates />}
         {data.sections.contact && (
           <Contact
             onCopy={copyToClipboard}
@@ -337,11 +344,13 @@ function PortfolioContent() {
             onClearDraft={() => setInquiryDraft(null)}
           />
         )}
+        <ClosingBanner />
       </main>
 
       <Footer onOpenAdmin={() => navigate('/admin')} />
       <MobileBottomBar activeSection={activeSection} />
       <ScrollToTop />
+      <QuickAskWidget />
 
       <CommandPalette
         open={paletteOpen}

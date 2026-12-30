@@ -20,8 +20,8 @@ export default function Projects({
   );
 
   return (
-    <section id="projects" className="py-14 sm:py-20">
-      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="projects" className="py-10 sm:py-20 overflow-x-clip">
+      <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8">
         <SectionHeader
           tag="Portfolio"
           title="Featured Projects"
@@ -38,23 +38,23 @@ export default function Projects({
 
         {visible.length === 0 ? (
           <ScrollReveal variant="scale">
-            <div className="glass-card rounded-3xl p-10 text-center space-y-4">
-              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+            <div className="glass-card rounded-2xl sm:rounded-3xl p-5 sm:p-10 text-center space-y-3 sm:space-y-4">
+              <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                 No projects found in this category yet.
               </p>
               <button
                 type="button"
                 onClick={() => onSelectCategory?.('all')}
-                className="px-5 py-2.5 rounded-xl btn-primary text-xs font-bold cursor-pointer"
+                className="min-h-[42px] px-4 sm:px-5 py-2 rounded-xl btn-primary text-xs font-bold cursor-pointer w-full min-[360px]:w-auto"
               >
                 Show All Projects
               </button>
             </div>
           </ScrollReveal>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
             {visible.map((project, idx) => (
-              <ScrollReveal key={project.id} variant="fade-up" delay={idx * 85} className="h-full">
+              <ScrollReveal key={project.id} variant="fade-up" delay={idx * 85} className="h-full min-w-0">
                 <ProjectCard
                   project={project}
                   onOpenDemo={onOpenDemo}

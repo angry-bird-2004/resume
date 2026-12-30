@@ -8,10 +8,36 @@ import {
   SKILL_CATEGORIES,
   PROJECTS,
   EDUCATION,
+  CERTIFICATES,
 } from '../data/portfolioData';
 
 const STORAGE_KEY = 'saif_portfolio_cms_v2';
 const THEME_KEY = 'saif_portfolio_theme';
+
+const DEFAULT_ESTIMATOR = {
+  title: 'Instant Project Cost Estimator',
+  subtitle: 'Select your scope and get an immediate ballpark quote.',
+  currency: '$',
+  perPageCost: 25,
+  fastTrackMultiplier: 1.2,
+  rangeMultiplier: 1.3,
+  types: [
+    { id: 'frontend', label: 'Frontend App', base: 150 },
+    { id: 'fullstack', label: 'Full-Stack', base: 300 },
+    { id: 'landing', label: 'Landing Page', base: 110 },
+    { id: 'bugfix', label: 'Bug Fix', base: 80 },
+  ],
+  pageOptions: [
+    { value: '1', label: '1 Page' },
+    { value: '3', label: '3 - 5 Pages' },
+    { value: '8', label: '6 - 10 Pages' },
+  ],
+};
+
+const resolveCertImage = (c) =>
+  typeof (c?.image || c?.certificateImage || c?.previewUrl || c?.imageUrl) === 'string'
+    ? (c.image || c.certificateImage || c.previewUrl || c.imageUrl).trim()
+    : '';
 
 const createDefaultData = () => ({
   profile: {
@@ -26,11 +52,17 @@ const createDefaultData = () => ({
     projects: true,
     estimator: true,
     education: true,
+    certificates: true,
     contact: true,
   },
   stats: KPI_STATS.map((stat) => ({ ...stat })),
   techStack: TECH_STACK.map((tech) => ({ ...tech })),
   processSteps: PROCESS_STEPS.map((step) => ({ ...step })),
+  estimator: {
+    ...DEFAULT_ESTIMATOR,
+    types: DEFAULT_ESTIMATOR.types.map((t) => ({ ...t })),
+    pageOptions: DEFAULT_ESTIMATOR.pageOptions.map((p) => ({ ...p })),
+  },
   services: SERVICES.map((svc) => ({
     ...svc,
     deliverables: [...svc.deliverables],
@@ -45,6 +77,11 @@ const createDefaultData = () => ({
     tech: [...p.tech],
   })),
   education: EDUCATION.map((e) => ({ ...e })),
+  certificates: CERTIFICATES.map((c) => ({
+    ...c,
+    tags: Array.isArray(c.tags) ? [...c.tags] : [],
+    image: resolveCertImage(c),
+  })),
 });
 
 const getPreviewTheme = (idx) => {
@@ -97,6 +134,35 @@ const normalizeData = (raw) => {
         description: String(step.description ?? ''),
       }))
     : defaults.processSteps;
+
+  const rawEst = raw.estimator && typeof raw.estimator === 'object' ? raw.estimator : {};
+  const estimator = {
+    ...DEFAULT_ESTIMATOR,
+    ...rawEst,
+    currency: typeof rawEst.currency === 'string' && rawEst.currency.trim() ? rawEst.currency : DEFAULT_ESTIMATOR.currency,
+    perPageCost: Number.isFinite(Number(rawEst.perPageCost)) ? Number(rawEst.perPageCost) : DEFAULT_ESTIMATOR.perPageCost,
+    fastTrackMultiplier: Number.isFinite(Number(rawEst.fastTrackMultiplier))
+      ? Number(rawEst.fastTrackMultiplier)
+      : DEFAULT_ESTIMATOR.fastTrackMultiplier,
+    rangeMultiplier: Number.isFinite(Number(rawEst.rangeMultiplier))
+      ? Number(rawEst.rangeMultiplier)
+      : DEFAULT_ESTIMATOR.rangeMultiplier,
+    types:
+      Array.isArray(rawEst.types) && rawEst.types.length > 0
+        ? rawEst.types.map((t, i) => ({
+            id: String(t.id || `type-${i}`),
+            label: String(t.label || 'Project'),
+            base: Number(t.base) || 0,
+          }))
+        : DEFAULT_ESTIMATOR.types.map((t) => ({ ...t })),
+    pageOptions:
+      Array.isArray(rawEst.pageOptions) && rawEst.pageOptions.length > 0
+        ? rawEst.pageOptions.map((p) => ({
+            value: String(p.value ?? '1'),
+            label: String(p.label || '1 Page'),
+          }))
+        : DEFAULT_ESTIMATOR.pageOptions.map((p) => ({ ...p })),
+  };
 
   const services = Array.isArray(raw.services)
     ? raw.services.map((svc, idx) => ({
@@ -159,7 +225,32 @@ const normalizeData = (raw) => {
       })
     : defaults.education;
 
-  return { profile, sections, stats, techStack, processSteps, services, skills, projects, education };
+  const certificates = Array.isArray(raw.certificates)
+    ? raw.certificates.map((c, idx) => ({
+        id: c.id || `cert-${idx}`,
+        type: c.type || 'Certificate',
+        year: c.year || '',
+        issuer: c.issuer || '',
+        title: c.title || 'Certification',
+        description: c.description || '',
+        tags: Array.isArray(c.tags) ? c.tags : [],
+        image: resolveCertImage(c),
+      }))
+    : defaults.certificates;
+
+  return {
+    profile,
+    sections,
+    stats,
+    techStack,
+    processSteps,
+    estimator,
+    services,
+    skills,
+    projects,
+    education,
+    certificates,
+  };
 };
 
 const PortfolioContext = createContext(null);
@@ -194,15 +285,17 @@ export function PortfolioProvider({ children }) {
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#090814' : '#f7f6fc');
+      meta.setAttribute('content', theme === 'dark' ? '#0b0b0b' : '#faf7f5');
     }
   }, [theme]);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // Ignore quota / privacy mode storage errors
+    } catch (err) {
+      if (err?.name === 'QuotaExceededError') {
+        console.warn('PortfolioContext: localStorage quota exceeded; use a smaller image or URL.');
+      }
     }
   }, [data]);
 
@@ -222,6 +315,20 @@ export function PortfolioProvider({ children }) {
       ...prev,
       sections: { ...prev.sections, [key]: !prev.sections[key] },
     }));
+  }, []);
+
+  const setEstimator = useCallback((patch) => {
+    setData((prev) => {
+      const current = prev.estimator || DEFAULT_ESTIMATOR;
+      const next = typeof patch === 'function' ? patch(current) : patch;
+      return {
+        ...prev,
+        estimator: {
+          ...current,
+          ...next,
+        },
+      };
+    });
   }, []);
 
   const setServices = useCallback((services) => {
@@ -250,6 +357,10 @@ export function PortfolioProvider({ children }) {
 
   const setEducation = useCallback((education) => {
     setData((prev) => ({ ...prev, education }));
+  }, []);
+
+  const setCertificates = useCallback((certificates) => {
+    setData((prev) => ({ ...prev, certificates }));
   }, []);
 
   const resetToDefault = useCallback(() => {
@@ -308,10 +419,12 @@ export function PortfolioProvider({ children }) {
         setStats,
         setTechStack,
         setProcessSteps,
+        setEstimator,
         setServices,
         setSkills,
         setProjects,
         setEducation,
+        setCertificates,
         resetToDefault,
         exportJSON,
         importJSON,

@@ -9,17 +9,17 @@ export default function ProjectFilter({ activeCategory, onChange, projects = [] 
   };
 
   const filters = [
-    { id: 'all', label: `All Works (${counts.all})` },
-    { id: 'react', label: `React.js (${counts.react})` },
-    { id: 'fullstack', label: `Full-Stack / Django (${counts.fullstack})` },
-    { id: 'utility', label: `Interactive Demos (${counts.utility})` },
+    { id: 'all', label: `All (${counts.all})`, short: `All (${counts.all})` },
+    { id: 'react', label: `React.js (${counts.react})`, short: `React (${counts.react})` },
+    { id: 'fullstack', label: `Full-Stack (${counts.fullstack})`, short: `Full-Stack (${counts.fullstack})` },
+    { id: 'utility', label: `Demos (${counts.utility})`, short: `Demos (${counts.utility})` },
   ];
 
   return (
     <div
       role="tablist"
       aria-label="Filter projects by category"
-      className="flex overflow-x-auto pb-2 mb-8 gap-2 no-scrollbar justify-start sm:justify-center"
+      className="flex overflow-x-auto snap-x snap-mandatory pb-2 mb-4 sm:mb-8 gap-1.5 sm:gap-2 no-scrollbar justify-start sm:justify-center -mx-1 px-1"
     >
       {filters.map((filter) => {
         const isActive = activeCategory === filter.id;
@@ -30,11 +30,12 @@ export default function ProjectFilter({ activeCategory, onChange, projects = [] 
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(filter.id)}
-            className={`px-4 py-2 whitespace-nowrap rounded-full text-xs font-semibold shrink-0 cursor-pointer transition-all ${
+            className={`min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-full text-[10.5px] sm:text-xs font-semibold shrink-0 snap-start cursor-pointer transition-all ${
               isActive ? 'btn-primary' : 'btn-secondary'
             }`}
           >
-            {filter.label}
+            <span className="sm:hidden">{filter.short}</span>
+            <span className="hidden sm:inline">{filter.label}</span>
           </button>
         );
       })}

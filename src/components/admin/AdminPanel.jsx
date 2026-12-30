@@ -20,11 +20,16 @@ import {
   BarChart3,
   Cpu,
   ListChecks,
+  Calculator,
   Pencil,
   Check,
+  Award,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ICON_OPTIONS } from '../../utils/iconMap';
+import saifCutout from '../../assets/saif-cutout.webp';
+import defaultResumePdf from '../../assets/saif_Resume.pdf';
 
 const TABS = [
   { id: 'sections', label: 'Sections', icon: Layers },
@@ -35,7 +40,9 @@ const TABS = [
   { id: 'skills', label: 'Skills', icon: Code2 },
   { id: 'projects', label: 'Projects', icon: Briefcase },
   { id: 'process', label: 'Process', icon: ListChecks },
+  { id: 'estimator', label: 'Estimator', icon: Calculator },
   { id: 'education', label: 'Education', icon: GraduationCap },
+  { id: 'certificates', label: 'Certificates', icon: Award },
 ];
 
 const PROFILE_FIELDS = [
@@ -56,7 +63,30 @@ const PROFILE_FIELDS = [
   { key: 'githubHandle', label: 'GitHub Handle' },
   { key: 'linkedinUrl', label: 'LinkedIn URL' },
   { key: 'linkedinHandle', label: 'LinkedIn Handle' },
+  { key: 'mottoQuote', label: 'Closing Motto Quote' },
 ];
+
+function compressImageFile(file, maxW = 1000, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/webp', quality));
+      };
+      img.onerror = () => reject(new Error('Could not decode image file.'));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read file.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminPanel({ onClose, onLogout, onNotify }) {
   const {
@@ -68,10 +98,12 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     setStats,
     setTechStack,
     setProcessSteps,
+    setEstimator,
     setServices,
     setSkills,
     setProjects,
     setEducation,
+    setCertificates,
     resetToDefault,
     exportJSON,
     importJSON,
@@ -106,6 +138,15 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
     institution: '',
     status: 'Completed',
   });
+  const [newCert, setNewCert] = useState({
+    type: 'Course',
+    year: String(new Date().getFullYear()),
+    issuer: '',
+    title: '',
+    description: '',
+    tags: '',
+    image: '',
+  });
 
   const toggleEditing = (key) => {
     setEditingItem((current) => (current === key ? null : key));
@@ -113,6 +154,19 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
   const confirmDelete = (label) =>
     window.confirm(`Delete "${label}"? This action cannot be undone.`);
+
+  const handleCertImageUpload = async (e, onSuccess) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFile(file, 1000, 0.82);
+      onSuccess(dataUrl);
+      onNotify?.('Certificate Image Saved', 'Compressed and attached to certificate.');
+    } catch {
+      onNotify?.('Upload Failed', 'Could not read certificate image.', 'error');
+    }
+  };
 
   const handleAddService = (e) => {
     e.preventDefault();
@@ -198,11 +252,11 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
       cI !== catIdx
         ? cat
         : {
-            ...cat,
-            skills: cat.skills.map((s, sI) =>
-              sI !== skillIdx ? s : { ...s, level: Number(level) }
-            ),
-          }
+          ...cat,
+          skills: cat.skills.map((s, sI) =>
+            sI !== skillIdx ? s : { ...s, level: Number(level) }
+          ),
+        }
     );
     setSkills(updated);
   };
@@ -349,16 +403,16 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
       >
         {/* Top Bar */}
         <div
-          className="px-5 py-4 border-b flex items-center justify-between gap-3"
+          className="px-4 sm:px-5 py-4 border-b flex items-center justify-between gap-3"
           style={{ background: 'var(--bg-card-solid)', borderColor: 'var(--border-subtle)' }}
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-[11px] font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--accent-soft)' }}>
               Portfolio Admin CMS
             </p>
-            <h2 className="text-lg font-extrabold">Manage Your Site</h2>
+            <h2 className="text-lg font-extrabold truncate">Manage Your Site</h2>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -393,7 +447,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
 
         {/* Navigation Tabs */}
         <div
-          className="px-4 py-3 border-b flex gap-1.5 overflow-x-auto no-scrollbar"
+          className="px-3 sm:px-4 py-3 border-b flex gap-1.5 overflow-x-auto no-scrollbar"
           style={{ background: 'var(--bg-card-solid)', borderColor: 'var(--border-subtle)' }}
         >
           {TABS.map((tab) => {
@@ -403,9 +457,8 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
-                  activeTab === tab.id ? 'btn-primary' : 'btn-secondary'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${activeTab === tab.id ? 'btn-primary' : 'btn-secondary'
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {tab.label}
@@ -425,7 +478,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
               {Object.entries(data.sections).map(([key, isVisible]) => (
                 <div
                   key={key}
-                  className="glass-card rounded-2xl p-4 flex items-center justify-between"
+                  className="glass-card rounded-2xl p-4 flex items-center justify-between gap-3"
                 >
                   <div>
                     <p className="text-sm font-bold capitalize">{key} Section</p>
@@ -442,11 +495,10 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                         isVisible ? 'Hidden from portfolio.' : 'Now visible on portfolio.'
                       );
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                      isVisible
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${isVisible
                         ? 'bg-emerald-500/15 text-emerald-400 border-emerald-400/30'
                         : 'btn-secondary'
-                    }`}
+                      }`}
                   >
                     {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                     {isVisible ? 'Shown' : 'Hidden'}
@@ -459,6 +511,143 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
           {/* 2. PROFILE EDITOR */}
           {activeTab === 'profile' && (
             <div className="space-y-4">
+              {/* Profile Photo Manager */}
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                  Hero Portrait Image
+                </p>
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div
+                    className="w-24 h-28 rounded-2xl overflow-hidden border shrink-0 flex items-end justify-center"
+                    style={{ background: 'var(--bg-input)', borderColor: 'var(--border-accent)' }}
+                  >
+                    <img
+                      src={data.profile.photoUrl?.trim() || saifCutout}
+                      alt="Portrait preview"
+                      className="w-full h-full object-contain object-bottom"
+                    />
+                  </div>
+                  <div className="flex-1 w-full space-y-2.5">
+                    <div className="flex flex-wrap gap-2">
+                      <label className="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" /> Upload Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            try {
+                              const dataUrl = await compressImageFile(file, 900, 0.85);
+                              updateProfile({ photoUrl: dataUrl });
+                              onNotify?.('Photo Updated', 'New hero portrait saved.');
+                            } catch {
+                              onNotify?.('Upload Failed', 'Could not read image file.', 'error');
+                            }
+                          }}
+                        />
+                      </label>
+                      {data.profile.photoUrl?.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateProfile({ photoUrl: '' });
+                            onNotify?.('Default Restored', 'Using saif-cutout.webp.');
+                          }}
+                          className="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" /> Use Default
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Or paste an image URL (leave empty for saif-cutout.webp)"
+                      value={data.profile.photoUrl?.startsWith('data:') ? '' : (data.profile.photoUrl || '')}
+                      onChange={(e) => updateProfile({ photoUrl: e.target.value })}
+                      className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                    />
+                    <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                      {data.profile.photoUrl?.trim()
+                        ? data.profile.photoUrl.startsWith('data:')
+                          ? 'Using uploaded custom photo (saved in LocalStorage).'
+                          : 'Using custom image URL.'
+                        : 'Using default saif-cutout.webp portrait.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Resume PDF Manager */}
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                  Resume PDF File
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <label className="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" /> Upload PDF
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        if (file.size > 3.5 * 1024 * 1024) {
+                          onNotify?.('File Too Large', 'Please upload a PDF under 3.5 MB.', 'error');
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          updateProfile({ resumeUrl: ev.target.result });
+                          onNotify?.('Resume Updated', `Uploaded ${file.name}.`);
+                        };
+                        reader.onerror = () =>
+                          onNotify?.('Upload Failed', 'Could not read PDF file.', 'error');
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  <a
+                    href={data.profile.resumeUrl?.trim() || defaultResumePdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Preview PDF
+                  </a>
+                  {data.profile.resumeUrl?.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateProfile({ resumeUrl: '' });
+                        onNotify?.('Default Restored', 'Using saif_Resume.pdf.');
+                      }}
+                      className="btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Use Default
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  placeholder="Or paste a PDF URL (leave empty for saif_Resume.pdf)"
+                  value={data.profile.resumeUrl?.startsWith('data:') ? '' : (data.profile.resumeUrl || '')}
+                  onChange={(e) => updateProfile({ resumeUrl: e.target.value })}
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+                <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {data.profile.resumeUrl?.trim()
+                    ? data.profile.resumeUrl.startsWith('data:')
+                      ? 'Using uploaded custom PDF resume (saved in LocalStorage).'
+                      : 'Using custom resume PDF URL.'
+                    : 'Using default saif_Resume.pdf.'}
+                </p>
+              </div>
+
               <div className="glass-card rounded-2xl p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>Profile Details</p>
@@ -963,6 +1152,7 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
             </div>
           )}
 
+          {/* PROCESS */}
           {activeTab === 'process' && (
             <div className="space-y-3">
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -999,6 +1189,218 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
               </button>
             </div>
           )}
+
+          {/* ESTIMATOR EDITOR */}
+          {activeTab === 'estimator' && (() => {
+            const est = data.estimator || {};
+            const types = est.types || [];
+            const pageOptions = est.pageOptions || [];
+
+            return (
+              <div className="space-y-4">
+                <div className="glass-card rounded-2xl p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                      Estimator Settings
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEstimator({
+                          title: 'Instant Project Cost Estimator',
+                          subtitle: 'Select your scope and get an immediate ballpark quote.',
+                          currency: '$',
+                          perPageCost: 25,
+                          fastTrackMultiplier: 1.2,
+                          rangeMultiplier: 1.3,
+                          types: [
+                            { id: 'frontend', label: 'Frontend App', base: 150 },
+                            { id: 'fullstack', label: 'Full-Stack', base: 300 },
+                            { id: 'landing', label: 'Landing Page', base: 110 },
+                            { id: 'bugfix', label: 'Bug Fix', base: 80 },
+                          ],
+                          pageOptions: [
+                            { value: '1', label: '1 Page' },
+                            { value: '3', label: '3 - 5 Pages' },
+                            { value: '8', label: '6 - 10 Pages' },
+                          ],
+                        });
+                        onNotify?.('Estimator Reset', 'Restored default estimator pricing.');
+                      }}
+                      className="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" /> Defaults
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    aria-label="Estimator heading"
+                    value={est.title || ''}
+                    onChange={(e) => setEstimator({ title: e.target.value })}
+                    placeholder="Estimator heading"
+                    className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                  />
+                  <input
+                    type="text"
+                    aria-label="Estimator subtitle"
+                    value={est.subtitle || ''}
+                    onChange={(e) => setEstimator({ subtitle: e.target.value })}
+                    placeholder="Estimator subtitle"
+                    className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                  />
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>Currency</label>
+                      <input
+                        type="text"
+                        aria-label="Currency symbol"
+                        value={est.currency || '$'}
+                        onChange={(e) => setEstimator({ currency: e.target.value })}
+                        className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>Per Page</label>
+                      <input
+                        type="number"
+                        aria-label="Per page cost"
+                        value={est.perPageCost ?? 25}
+                        onChange={(e) => setEstimator({ perPageCost: Number(e.target.value) || 0 })}
+                        className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>Fast Mult.</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        aria-label="Fast track multiplier"
+                        value={est.fastTrackMultiplier ?? 1.2}
+                        onChange={(e) => setEstimator({ fastTrackMultiplier: Number(e.target.value) || 1 })}
+                        className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono mb-1" style={{ color: 'var(--text-muted)' }}>Max Mult.</label>
+                      <input
+                        type="number"
+                        step="0.05"
+                        aria-label="Range max multiplier"
+                        value={est.rangeMultiplier ?? 1.3}
+                        onChange={(e) => setEstimator({ rangeMultiplier: Number(e.target.value) || 1 })}
+                        className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="glass-card rounded-2xl p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                      Project Types & Base Prices
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEstimator({
+                          types: [...types, { id: `custom-${Date.now()}`, label: 'New Type', base: 120 }],
+                        })
+                      }
+                      className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
+                  </div>
+                  {types.map((t, idx) => (
+                    <div key={t.id || idx} className="grid grid-cols-[1fr_84px_36px] sm:grid-cols-[1fr_96px_36px] gap-2 items-center">
+                      <input
+                        aria-label="Project type label"
+                        value={t.label}
+                        onChange={(e) =>
+                          setEstimator({
+                            types: types.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item)),
+                          })
+                        }
+                        className="surface-input min-w-0 px-3 py-2 rounded-xl text-xs"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Project type base price"
+                        value={t.base}
+                        onChange={(e) =>
+                          setEstimator({
+                            types: types.map((item, i) => (i === idx ? { ...item, base: Number(e.target.value) || 0 } : item)),
+                          })
+                        }
+                        className="surface-input min-w-0 px-2.5 py-2 rounded-xl text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEstimator({ types: types.filter((_, i) => i !== idx) })}
+                        aria-label={`Delete ${t.label}`}
+                        className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="glass-card rounded-2xl p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                      Scope / Page Options
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEstimator({
+                          pageOptions: [...pageOptions, { value: '5', label: '5 Pages' }],
+                        })
+                      }
+                      className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
+                  </div>
+                  {pageOptions.map((opt, idx) => (
+                    <div key={`${opt.value}-${idx}`} className="grid grid-cols-[72px_1fr_36px] sm:grid-cols-[84px_1fr_36px] gap-2 items-center">
+                      <input
+                        type="number"
+                        aria-label="Page count value"
+                        value={opt.value}
+                        onChange={(e) =>
+                          setEstimator({
+                            pageOptions: pageOptions.map((item, i) => (i === idx ? { ...item, value: e.target.value } : item)),
+                          })
+                        }
+                        className="surface-input min-w-0 px-2.5 py-2 rounded-xl text-xs"
+                      />
+                      <input
+                        aria-label="Page option label"
+                        value={opt.label}
+                        onChange={(e) =>
+                          setEstimator({
+                            pageOptions: pageOptions.map((item, i) => (i === idx ? { ...item, label: e.target.value } : item)),
+                          })
+                        }
+                        className="surface-input min-w-0 px-3 py-2 rounded-xl text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEstimator({ pageOptions: pageOptions.filter((_, i) => i !== idx) })}
+                        aria-label={`Delete ${opt.label}`}
+                        className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* 6. EDUCATION EDITOR */}
           {activeTab === 'education' && (
@@ -1080,6 +1482,265 @@ export default function AdminPanel({ onClose, onLogout, onNotify }) {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* 7. CERTIFICATES EDITOR */}
+          {activeTab === 'certificates' && (
+            <div className="space-y-4">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newCert.title.trim()) return;
+                  setCertificates([
+                    {
+                      id: `cert-${Date.now()}`,
+                      type: newCert.type.trim() || 'Certificate',
+                      year: newCert.year.trim(),
+                      issuer: newCert.issuer.trim(),
+                      title: newCert.title.trim(),
+                      description: newCert.description.trim(),
+                      tags: newCert.tags.split(',').map((t) => t.trim()).filter(Boolean),
+                      image: (newCert.image || '').trim(),
+                    },
+                    ...(data.certificates || []),
+                  ]);
+                  setNewCert({
+                    type: 'Course',
+                    year: String(new Date().getFullYear()),
+                    issuer: '',
+                    title: '',
+                    description: '',
+                    tags: '',
+                    image: '',
+                  });
+                  onNotify?.('Certificate Added', 'Added to your Certificates book.');
+                }}
+                className="glass-card rounded-2xl p-4 space-y-2.5"
+              >
+                <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-soft)' }}>
+                  Add Certificate
+                </p>
+                <input
+                  type="text"
+                  required
+                  placeholder="Certificate / Course Title *"
+                  value={newCert.title}
+                  onChange={(e) => setNewCert({ ...newCert, title: e.target.value })}
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Type (Course / Event)"
+                    value={newCert.type}
+                    onChange={(e) => setNewCert({ ...newCert, type: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Year (2025)"
+                    value={newCert.year}
+                    onChange={(e) => setNewCert({ ...newCert, year: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Issuer / Platform"
+                    value={newCert.issuer}
+                    onChange={(e) => setNewCert({ ...newCert, issuer: e.target.value })}
+                    className="surface-input px-3 py-2 rounded-xl text-xs"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Short description..."
+                  value={newCert.description}
+                  onChange={(e) => setNewCert({ ...newCert, description: e.target.value })}
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-none"
+                />
+                <input
+                  type="text"
+                  placeholder="Topics (comma-separated: React, Hooks)"
+                  value={newCert.tags}
+                  onChange={(e) => setNewCert({ ...newCert, tags: e.target.value })}
+                  className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                />
+
+                {/* Certificate Image (Add) */}
+                <div
+                  className="p-3 rounded-xl border space-y-2"
+                  style={{ background: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono inline-flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                      <ImageIcon className="w-3.5 h-3.5" /> Certificate Image
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <label className="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                        <Upload className="w-3 h-3" /> Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleCertImageUpload(e, (imgUrl) =>
+                              setNewCert((prev) => ({ ...prev, image: imgUrl }))
+                            )
+                          }
+                        />
+                      </label>
+                      {newCert.image && (
+                        <button
+                          type="button"
+                          onClick={() => setNewCert((prev) => ({ ...prev, image: '' }))}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-[11px] font-bold cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Or paste certificate image URL..."
+                    value={newCert.image?.startsWith('data:') ? '' : (newCert.image || '')}
+                    onChange={(e) => setNewCert((prev) => ({ ...prev, image: e.target.value }))}
+                    className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                  />
+                  {newCert.image && (
+                    <div className="flex items-center gap-2.5 pt-1">
+                      <img
+                        src={newCert.image}
+                        alt="New certificate preview"
+                        className="w-16 h-11 rounded-lg object-cover border shrink-0"
+                        style={{ borderColor: 'var(--border-subtle)' }}
+                      />
+                      <span className="text-[10px] font-mono truncate" style={{ color: 'var(--text-muted)' }}>
+                        {newCert.image.startsWith('data:') ? 'Uploaded WebP image ready' : newCert.image}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl btn-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add Certificate
+                </button>
+              </form>
+
+              <div className="space-y-2.5">
+                {(data.certificates || []).map((cert, idx) => {
+                  const updateCert = (field, val) =>
+                    setCertificates(
+                      data.certificates.map((c, i) => (i === idx ? { ...c, [field]: val } : c))
+                    );
+                  const certImage = cert.image || cert.certificateImage || cert.previewUrl || cert.imageUrl || '';
+
+                  return (
+                    <div key={cert.id || idx} className="glass-card rounded-2xl p-4 space-y-2">
+                      {editingItem === `cert-${idx}` ? (
+                        <>
+                          <input value={cert.title} onChange={(e) => updateCert('title', e.target.value)} aria-label="Certificate title" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input value={cert.type} onChange={(e) => updateCert('type', e.target.value)} aria-label="Certificate type" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                            <input value={cert.year} onChange={(e) => updateCert('year', e.target.value)} aria-label="Certificate year" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                            <input value={cert.issuer} onChange={(e) => updateCert('issuer', e.target.value)} aria-label="Certificate issuer" className="surface-input px-3 py-2 rounded-xl text-xs" />
+                          </div>
+                          <textarea rows={2} value={cert.description} onChange={(e) => updateCert('description', e.target.value)} aria-label="Certificate description" className="surface-input w-full px-3 py-2 rounded-xl text-xs resize-none" />
+                          <input value={(cert.tags || []).join(', ')} onChange={(e) => updateCert('tags', e.target.value.split(',').map((t) => t.trim()).filter(Boolean))} aria-label="Certificate topics" className="surface-input w-full px-3 py-2 rounded-xl text-xs" />
+
+                          {/* Certificate Image (Edit) */}
+                          <div
+                            className="p-3 rounded-xl border space-y-2"
+                            style={{ background: 'var(--bg-input)', borderColor: 'var(--border-subtle)' }}
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-mono inline-flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                                <ImageIcon className="w-3.5 h-3.5" /> Certificate Image
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <label className="btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer">
+                                  <Upload className="w-3 h-3" /> {certImage ? 'Replace' : 'Upload'}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleCertImageUpload(e, (imgUrl) => updateCert('image', imgUrl))
+                                    }
+                                  />
+                                </label>
+                                {certImage && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateCert('image', '')}
+                                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-[11px] font-bold cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="Or paste certificate image URL..."
+                              value={certImage.startsWith('data:') ? '' : certImage}
+                              onChange={(e) => updateCert('image', e.target.value)}
+                              className="surface-input w-full px-3 py-2 rounded-xl text-xs"
+                            />
+                            {certImage && (
+                              <div className="flex items-center gap-2.5 pt-1">
+                                <img
+                                  src={certImage}
+                                  alt={cert.title}
+                                  className="w-16 h-11 rounded-lg object-cover border shrink-0"
+                                  style={{ borderColor: 'var(--border-subtle)' }}
+                                />
+                                <span className="text-[10px] font-mono truncate" style={{ color: 'var(--text-muted)' }}>
+                                  {certImage.startsWith('data:') ? 'Uploaded WebP image' : certImage}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          {certImage && (
+                            <img
+                              src={certImage}
+                              alt={cert.title}
+                              className="w-16 h-12 rounded-lg object-cover border shrink-0"
+                              style={{ borderColor: 'var(--border-subtle)' }}
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold truncate">{cert.title}</p>
+                            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                              {cert.type} · {cert.year}{cert.issuer ? ` · ${cert.issuer}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex justify-end gap-1">
+                        <button type="button" onClick={() => toggleEditing(`cert-${idx}`)} aria-label={editingItem === `cert-${idx}` ? 'Done editing certificate' : `Edit ${cert.title}`} className="p-2 rounded-xl text-violet-300 hover:bg-violet-500/15 cursor-pointer">
+                          {editingItem === `cert-${idx}` ? <Check className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
+                        </button>
+                        <button type="button" onClick={() => {
+                          if (!confirmDelete(cert.title)) return;
+                          setCertificates(data.certificates.filter((_, i) => i !== idx));
+                          setEditingItem(null);
+                          onNotify?.('Certificate Removed', cert.title);
+                        }} aria-label={`Delete ${cert.title}`} className="p-2 rounded-xl text-rose-400 hover:bg-rose-500/15 cursor-pointer">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

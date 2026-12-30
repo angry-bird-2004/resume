@@ -57,7 +57,8 @@ export default function Header({
     sections.services && { id: 'services', label: 'Services' },
     sections.skills && { id: 'skills', label: 'Skills' },
     sections.projects && { id: 'projects', label: 'Projects', hasDropdown: true },
-    sections.education && { id: 'education', label: 'Education' },
+    sections.education && { id: 'education', label: 'Journey' },
+    sections.certificates && { id: 'certificates', label: 'Certificates' },
     sections.contact && { id: 'contact', label: 'Contact' },
   ].filter(Boolean);
 
